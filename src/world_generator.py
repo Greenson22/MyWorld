@@ -3,7 +3,9 @@
 import noise
 import numpy as np
 import random
-from config import *
+from config.game_config import WORLD_WIDTH, WORLD_HEIGHT
+from config.world_config import *
+from config.animal_config import ANIMAL_SPECIES
 from animal import Animal
 
 def generate_world():

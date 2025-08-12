@@ -1,6 +1,8 @@
-# camera.py
+# src/camera.py (Versi Diperbarui)
 
 import pygame
+# DIUBAH: Impor dari file konfigurasi yang benar di bagian atas
+from config.game_config import SCREEN_WIDTH, SCREEN_HEIGHT
 
 class Camera:
     def __init__(self, world_width, world_height):
@@ -50,9 +52,9 @@ class Camera:
         self.move(0, 0) # Panggil move untuk memastikan tidak keluar batas
 
     def get_visible_tiles_x(self):
-        from config import SCREEN_WIDTH
+        # DIHAPUS: Impor lokal dari sini
         return SCREEN_WIDTH / self.tile_size
 
     def get_visible_tiles_y(self):
-        from config import SCREEN_HEIGHT
+        # DIHAPUS: Impor lokal dari sini
         return SCREEN_HEIGHT / self.tile_size

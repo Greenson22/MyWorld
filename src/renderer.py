@@ -1,7 +1,7 @@
 # renderer.py (Versi Diperbarui)
 
 import pygame
-from config import BIOME_COLORS
+from config.world_config import BIOME_COLORS
 
 def draw_world(screen, world_data, camera):
     """Menggambar bagian dunia yang terlihat oleh kamera."""

@@ -3,7 +3,8 @@
 import random
 import pygame
 import math
-from config import WORLD_WIDTH, WORLD_HEIGHT, ANIMAL_SPECIES
+from config.game_config import WORLD_WIDTH, WORLD_HEIGHT
+from config.animal_config import ANIMAL_SPECIES
 
 class Animal:
     def __init__(self, x, y, species):

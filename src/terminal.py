@@ -1,7 +1,7 @@
 # src/terminal.py (Versi Diperbarui dengan Autosuggestion)
 
 import pygame
-from config import ANIMAL_SPECIES
+from config.animal_config import ANIMAL_SPECIES
 from world_generator import spawn_animal_at, find_random_spawnable_location
 
 class Terminal:

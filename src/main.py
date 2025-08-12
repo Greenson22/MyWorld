@@ -1,7 +1,7 @@
 # main.py (Versi Diperbarui)
 
 import pygame
-from config import SCREEN_WIDTH, SCREEN_HEIGHT, CAMERA_SPEED, WORLD_WIDTH, WORLD_HEIGHT
+from config.game_config import SCREEN_WIDTH, SCREEN_HEIGHT, CAMERA_SPEED, WORLD_WIDTH, WORLD_HEIGHT
 from world_generator import generate_world
 from renderer import draw_world, draw_ui
 from camera import Camera
