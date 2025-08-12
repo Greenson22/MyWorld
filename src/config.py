@@ -1,4 +1,4 @@
-# config.py (Versi Diperbarui)
+# config.py (Versi Diperbarui dengan Hewan)
 
 import numpy as np
 
@@ -22,6 +22,17 @@ BEACH = (237, 201, 175)
 BIOME_COLORS = {
     0: OCEAN, 1: WATER, 2: BEACH, 3: FOREST, 4: GRASSLAND
 }
+
+# --- KONFIGURASI HEWAN BARU ---
+# Kepadatan hewan (1 hewan per ANIMAL_DENSITY tile darat)
+ANIMAL_DENSITY = 200
+
+# Simbol dan warna untuk hewan (bisa diganti dengan sprite nantinya)
+ANIMAL_SPECIES = {
+    "DEER": {"symbol": "D", "color": (139, 69, 19)},   # Coklat
+    "WOLF": {"symbol": "W", "color": (128, 128, 128)}, # Abu-abu
+}
+# --- AKHIR KONFIGURASI HEWAN ---
 
 # Threshold untuk menentukan tipe tile
 WATER_LEVEL = -0.1
