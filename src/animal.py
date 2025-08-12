@@ -1,4 +1,4 @@
-# src/animal.py (Versi Diperbarui dengan Perhitungan Jarak Serangan yang Akurat)
+# src/animal.py (Versi Diperbarui dengan Pemulihan Stamina Saat Diam)
 
 import random
 import pygame
@@ -8,16 +8,12 @@ from config.animal_config import ANIMAL_SPECIES
 
 class Animal:
     def __init__(self, x, y, species):
-        # ... (Metode __init__ tidak berubah) ...
-        self.x = x
-        self.y = y
-        self.species = species
-        
+        self.x, self.y, self.species = x, y, species
         species_config = ANIMAL_SPECIES[self.species]
-        
+
+        # Konfigurasi Sifat
         selected_palette = random.choice(species_config["palettes"])
-        self.colors = selected_palette["colors"]
-        self.outline_color = selected_palette["outline_color"]
+        self.colors, self.outline_color = selected_palette["colors"], selected_palette["outline_color"]
         self.speed = species_config.get("speed", 0.04)
         self.wander_chance = species_config.get("wander_chance", 0.01)
         self.health = species_config.get("health", 100)
@@ -27,92 +23,101 @@ class Animal:
         self.prey_list = species_config.get("prey", [])
         self.attack_cooldown_max = species_config.get("attack_cooldown", 60)
         
+        # Inisialisasi Stamina
+        self.max_stamina = species_config.get("max_stamina", 100)
+        self.stamina = self.max_stamina
+        self.stamina_recovery_rate = species_config.get("stamina_recovery_rate", 0.5)
+        self.is_exhausted = False
+
+        # Atribut Status
         self.is_alive = True
         self.state = 'wandering'
         self.target_animal = None
         self.action_cooldown = 0
         
-        self.is_hit = False
-        self.hit_flash_timer = 0
-        self.hit_flash_duration = 20
+        # Efek Visual & Knockback
+        self.is_hit, self.hit_flash_timer, self.hit_flash_duration = False, 0, 20
         self.knockback_strength = 0.8
 
+        # Gerak & Animasi
         self.pixel_x, self.pixel_y = float(x), float(y)
         self.target_x, self.target_y = x, y
         self.is_moving = False
         self.direction = 'right'
-        self.current_frame = 0
-        self.animation_speed = 15 
-        self.animation_timer = 0
+        self.current_frame, self.animation_speed, self.animation_timer = 0, 15, 0
 
     def take_damage(self, amount, attacker):
-        # ... (Metode take_damage tidak berubah) ...
         if not self.is_alive: return
-
         self.health -= amount
-        self.is_hit = True
-        self.hit_flash_timer = self.hit_flash_duration
-        self.is_moving = False
-        
+        self.is_hit, self.hit_flash_timer, self.is_moving = True, self.hit_flash_duration, False
         self.apply_knockback(attacker)
-        
         if self.health <= 0:
-            self.health = 0
-            self.is_alive = False
+            self.health, self.is_alive = 0, False
 
     def apply_knockback(self, attacker):
-        # ... (Metode apply_knockback tidak berubah) ...
-        dx = self.pixel_x - attacker.pixel_x
-        dy = self.pixel_y - attacker.pixel_y
+        dx, dy = self.pixel_x - attacker.pixel_x, self.pixel_y - attacker.pixel_y
         dist = math.sqrt(dx**2 + dy**2)
-
         if dist > 0:
             knock_x = self.pixel_x + (dx / dist) * self.knockback_strength
             knock_y = self.pixel_y + (dy / dist) * self.knockback_strength
-            
             self.pixel_x = max(0, min(WORLD_WIDTH - 1, knock_x))
             self.pixel_y = max(0, min(WORLD_HEIGHT - 1, knock_y))
-            
-            self.x = int(self.pixel_x)
-            self.y = int(self.pixel_y)
+            self.x, self.y = int(self.pixel_x), int(self.pixel_y)
 
     def update(self, world_data, all_animals):
-        # ... (Metode update tidak berubah) ...
         if not self.is_alive: return
 
         if self.is_hit:
             self.hit_flash_timer -= 1
-            if self.hit_flash_timer <= 0:
-                self.is_hit = False
-            return 
+            if self.hit_flash_timer <= 0: self.is_hit = False
+            return
         
-        if self.action_cooldown > 0:
-            self.action_cooldown -= 1
+        if self.action_cooldown > 0: self.action_cooldown -= 1
 
+        self.manage_stamina()
         self.run_state_logic(world_data, all_animals)
         self.move_and_animate()
 
+    def manage_stamina(self):
+        """Mengelola pengurangan dan pemulihan stamina."""
+        running_states = ['hunting', 'fleeing']
+        
+        # --- PERBAIKAN DI SINI ---
+        # Stamina berkurang saat berlari
+        if self.state in running_states and self.is_moving:
+            self.stamina -= 1
+        # Stamina pulih HANYA saat tidak bergerak
+        elif not self.is_moving:
+            self.stamina = min(self.max_stamina, self.stamina + self.stamina_recovery_rate)
+
+        if self.stamina <= 0:
+            self.is_exhausted = True
+            self.state = 'resting'
+        
+        if self.is_exhausted and self.stamina > self.max_stamina / 2:
+            self.is_exhausted = False
+
     def run_state_logic(self, world_data, all_animals):
+        if self.state == 'resting':
+            self.is_moving = False
+            if not self.is_exhausted:
+                self.state = 'wandering'
+            return
+
         self.scan_for_animals(all_animals)
 
         if self.state == 'hunting':
             if self.target_animal and self.target_animal.is_alive:
                 self.target_x, self.target_y = self.target_animal.x, self.target_animal.y
                 self.is_moving = True
-                
-                # --- PERBAIKAN DI SINI ---
-                # Menggunakan koordinat pixel untuk perhitungan jarak serangan yang akurat
                 distance = math.sqrt((self.pixel_x - self.target_animal.pixel_x)**2 + (self.pixel_y - self.target_animal.pixel_y)**2)
-                
                 if distance < 1.5 and self.action_cooldown == 0:
                     self.target_animal.take_damage(self.attack_power, self)
-                    self.action_cooldown = self.attack_cooldown_max
-                    self.is_moving = False
+                    self.action_cooldown, self.is_moving = self.attack_cooldown_max, False
             else:
                 self.state = 'wandering'
         
         elif self.state == 'fleeing':
-            # ... (Logika state 'fleeing' tidak berubah) ...
             if self.target_animal and self.target_animal.is_alive:
                 predator = self.target_animal
                 flee_dx, flee_dy = self.x - predator.x, self.y - predator.y
@@ -127,17 +132,15 @@ class Animal:
                 self.state = 'wandering'
 
         elif self.state == 'wandering':
-            # ... (Logika state 'wandering' tidak berubah) ...
             if not self.is_moving and random.random() < self.wander_chance:
                 self.find_new_wander_target(world_data)
 
     def scan_for_animals(self, all_animals):
-        # ... (Metode scan_for_animals tidak berubah) ...
-        # Menggunakan koordinat pixel untuk deteksi, ini lebih akurat
+        if self.is_exhausted: return
+        
         if self.target_animal and (not self.target_animal.is_alive or \
             math.sqrt((self.pixel_x - self.target_animal.pixel_x)**2 + (self.pixel_y - self.target_animal.pixel_y)**2) > self.detection_radius):
-            self.target_animal = None
-            self.state = 'wandering'
+            self.target_animal, self.state = None, 'wandering'
         
         if self.state == 'wandering':
             for other in all_animals:
@@ -150,17 +153,15 @@ class Animal:
                         self.state = 'hunting'; self.target_animal = other; return
 
     def find_new_wander_target(self, world_data):
-        # ... (Metode find_new_wander_target tidak berubah) ...
         move_x, move_y = random.randint(-1, 1), random.randint(-1, 1)
         if move_x == 0 and move_y == 0: return
         new_target_x, new_target_y = self.x + move_x, self.y + move_y
-        if 0 <= new_target_x < WORLD_WIDTH and 0 <= new_target_y < WORLD_HEIGHT:
-            if world_data[new_target_x][new_target_y] in [3, 4, 5]:
-                self.target_x, self.target_y = new_target_x, new_target_y
-                self.is_moving = True
+        if 0 <= new_target_x < WORLD_WIDTH and 0 <= new_target_y < WORLD_HEIGHT and \
+           world_data[new_target_x][new_target_y] in [3, 4, 5]:
+            self.target_x, self.target_y = new_target_x, new_target_y
+            self.is_moving = True
 
     def move_and_animate(self):
-        # ... (Metode move_and_animate tidak berubah) ...
         if not self.is_moving:
             self.current_frame = 0; return
 
