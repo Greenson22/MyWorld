@@ -1,4 +1,4 @@
-# config.py (Versi Diperbarui)
+# config.py (Versi Diperbarui dengan Animasi)
 
 import numpy as np
 
@@ -16,37 +16,54 @@ FOREST = (34, 87, 20)
 BEACH = (237, 201, 175)
 BIOME_COLORS = {0: OCEAN, 1: WATER, 2: BEACH, 3: FOREST, 4: GRASSLAND}
 
-# --- BENTUK PIXEL ART HEWAN ---
-# Definisikan bentuk hewan menggunakan grid.
-# 0 = Kosong, 1 = Warna Primer, 2 = Warna Sekunder
-DEER_SPRITE = [
+# --- BENTUK PIXEL ART HEWAN (DENGAN FRAME ANIMASI) ---
+# Frame 1: Berdiri
+DEER_SPRITE_IDLE = [
     [0, 1, 0, 1, 0],
     [0, 1, 2, 1, 0],
     [0, 0, 1, 1, 1],
     [0, 0, 1, 0, 1],
     [0, 0, 2, 0, 2]
 ]
+# Frame 2: Melangkah
+DEER_SPRITE_WALK = [
+    [0, 1, 0, 1, 0],
+    [0, 1, 2, 1, 0],
+    [0, 0, 1, 1, 1],
+    [0, 1, 0, 1, 0], # Kaki sedikit terangkat
+    [2, 0, 2, 0, 0]
+]
 
-WOLF_SPRITE = [
+# Frame 1: Berdiri
+WOLF_SPRITE_IDLE = [
     [0, 2, 2, 0, 0],
     [1, 1, 2, 1, 0],
     [0, 1, 1, 1, 1],
     [0, 1, 0, 1, 0],
     [0, 2, 0, 2, 0]
 ]
+# Frame 2: Melangkah
+WOLF_SPRITE_WALK = [
+    [0, 2, 2, 0, 0],
+    [1, 1, 2, 1, 0],
+    [0, 1, 1, 1, 1],
+    [1, 0, 1, 0, 0], # Kaki sedikit terangkat
+    [0, 2, 0, 2, 0]
+]
+
 
 # --- KONFIGURASI HEWAN ---
-# Menambahkan beberapa warna dan warna outline
+# Menggunakan daftar "sprites" untuk menyimpan frame animasi
 ANIMAL_SPECIES = {
     "DEER": {
-        "colors": [(139, 69, 19), (160, 82, 45)], # [Warna Primer, Warna Sekunder]
-        "outline_color": (0, 0, 0),              # Hitam untuk outline
-        "sprite": DEER_SPRITE
+        "colors": [(139, 69, 19), (160, 82, 45)],
+        "outline_color": (0, 0, 0),
+        "sprites": [DEER_SPRITE_IDLE, DEER_SPRITE_WALK] # Daftar frame
     },
     "WOLF": {
-        "colors": [(128, 128, 128), (169, 169, 169)], # [Abu-abu tua, Abu-abu muda]
+        "colors": [(128, 128, 128), (169, 169, 169)],
         "outline_color": (20, 20, 20),
-        "sprite": WOLF_SPRITE
+        "sprites": [WOLF_SPRITE_IDLE, WOLF_SPRITE_WALK] # Daftar frame
     },
 }
 
