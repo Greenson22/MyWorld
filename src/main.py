@@ -1,11 +1,12 @@
-# main.py (Versi Diperbarui dengan Pengaturan Indikator)
+# main.py (Hanya bagian yang diubah)
 
 import pygame
 from config.game_config import SCREEN_WIDTH, SCREEN_HEIGHT, CAMERA_SPEED, WORLD_WIDTH, WORLD_HEIGHT
 from world_generator import generate_world
 from renderer import draw_world, draw_ui
 from camera import Camera
-from terminal import Terminal
+# DIUBAH: Impor dari modul terminal
+from terminal import Terminal 
 
 def main():
     pygame.init()
@@ -18,11 +19,9 @@ def main():
     animals = []
     camera = Camera(WORLD_WIDTH, WORLD_HEIGHT)
     
-    # --- BARU: Pengaturan global untuk game ---
     game_settings = {
         "show_indicators": False 
     }
-    # ----------------------------------------
     
     terminal = Terminal(info_font, game_settings)
 
@@ -32,11 +31,10 @@ def main():
             if event.type == pygame.QUIT:
                 running = False
             
-            # --- DIUBAH: Teruskan game_settings ke terminal ---
+            # Sekarang memanggil handle_event dari instance terminal
             if terminal.is_active:
-                terminal.handle_event(event, world_map, animals, camera)
+                terminal.handle_event(terminal, event, world_map, animals, camera)
             else:
-                # ... (event handling lainnya tidak berubah) ...
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     if event.button == 4: camera.zoom_in()
                     elif event.button == 5: camera.zoom_out()
@@ -63,13 +61,13 @@ def main():
         
         draw_world(screen, world_map, camera)
         
-        # --- DIUBAH: Teruskan status indikator ke fungsi draw ---
         for animal in animals:
             animal.draw(screen, camera, game_settings["show_indicators"])
-        # ----------------------------------------------------
 
         draw_ui(screen, camera, info_font)
-        terminal.draw(screen)
+        
+        # Sekarang memanggil draw dari instance terminal
+        terminal.draw(terminal, screen)
         
         pygame.display.flip()
         clock.tick(60)
