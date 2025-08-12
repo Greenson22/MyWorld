@@ -26,7 +26,7 @@ WOLF_SPRITE_IDLE = [
     [0, 1, 0, 1, 0],
     [0, 2, 0, 2, 0]
 ]
-# Frame 2: Melangkah
+# Frame 2: Melangkah (Animasi Diperbarui)
 WOLF_SPRITE_WALK = [
     [0, 2, 2, 0, 0],
     [1, 1, 2, 1, 0],
@@ -47,8 +47,8 @@ ANIMAL_SPECIES = {
         "diet": "herbivore"
     },
     "WOLF": {
-        "colors": [(128, 128, 128), (169, 169, 169)],
-        "outline_color": (20, 20, 20),
+        "colors": [(192, 192, 192), (105, 105, 105)], # Silver dan Abu-abu Gelap
+        "outline_color": (0, 0, 0), # Hitam
         "sprites": [WOLF_SPRITE_IDLE, WOLF_SPRITE_WALK],
         "speed": 0.04,  # Kecepatan gerak Serigala
         "wander_chance": 0.02, # Peluang untuk bergerak acak
