@@ -1,4 +1,4 @@
-# src/animal.py (Versi Diperbarui dengan Pemulihan Stamina Saat Diam)
+# src/animal.py (Versi Diperbarui dengan Gambar Indikator)
 
 import random
 import pygame
@@ -8,44 +8,46 @@ from config.animal_config import ANIMAL_SPECIES
 
 class Animal:
     def __init__(self, x, y, species):
+        # ... (inisialisasi lain tidak berubah) ...
         self.x, self.y, self.species = x, y, species
         species_config = ANIMAL_SPECIES[self.species]
 
-        # Konfigurasi Sifat
         selected_palette = random.choice(species_config["palettes"])
         self.colors, self.outline_color = selected_palette["colors"], selected_palette["outline_color"]
         self.speed = species_config.get("speed", 0.04)
         self.wander_chance = species_config.get("wander_chance", 0.01)
-        self.health = species_config.get("health", 100)
+        
+        # --- BARU: Simpan max_health untuk perhitungan bar ---
+        self.max_health = species_config.get("health", 100)
+        self.health = self.max_health
+        # ----------------------------------------------------
+        
         self.detection_radius = species_config.get("detection_radius", 5)
         self.attack_power = species_config.get("attack_power", 0)
         self.predators = species_config.get("predators", [])
         self.prey_list = species_config.get("prey", [])
         self.attack_cooldown_max = species_config.get("attack_cooldown", 60)
         
-        # Inisialisasi Stamina
         self.max_stamina = species_config.get("max_stamina", 100)
         self.stamina = self.max_stamina
         self.stamina_recovery_rate = species_config.get("stamina_recovery_rate", 0.5)
         self.is_exhausted = False
 
-        # Atribut Status
         self.is_alive = True
         self.state = 'wandering'
         self.target_animal = None
         self.action_cooldown = 0
         
-        # Efek Visual & Knockback
         self.is_hit, self.hit_flash_timer, self.hit_flash_duration = False, 0, 20
         self.knockback_strength = 0.8
 
-        # Gerak & Animasi
         self.pixel_x, self.pixel_y = float(x), float(y)
         self.target_x, self.target_y = x, y
         self.is_moving = False
         self.direction = 'right'
         self.current_frame, self.animation_speed, self.animation_timer = 0, 15, 0
 
+    # ... (metode take_damage, apply_knockback, update, manage_stamina, run_state_logic, scan_for_animals, find_new_wander_target, move_and_animate tidak berubah) ...
     def take_damage(self, amount, attacker):
         if not self.is_alive: return
         self.health -= amount
@@ -79,14 +81,10 @@ class Animal:
         self.move_and_animate()
 
     def manage_stamina(self):
-        """Mengelola pengurangan dan pemulihan stamina."""
         running_states = ['hunting', 'fleeing']
         
-        # --- PERBAIKAN DI SINI ---
-        # Stamina berkurang saat berlari
         if self.state in running_states and self.is_moving:
             self.stamina -= 1
-        # Stamina pulih HANYA saat tidak bergerak
         elif not self.is_moving:
             self.stamina = min(self.max_stamina, self.stamina + self.stamina_recovery_rate)
 
@@ -179,14 +177,37 @@ class Animal:
 
             if distance < self.speed:
                 self.pixel_x, self.pixel_y = float(self.target_x), float(self.target_y)
-                self.x, self.y = self.target_x, self.target_y
+                self.x, self.y = self.target_x, self.y
                 self.is_moving = False; self.current_frame = 0
             else:
                 self.pixel_x += (dx / distance) * self.speed
                 self.pixel_y += (dy / distance) * self.speed
-    
-    def draw(self, screen, camera):
-        # ... (Metode draw tidak berubah) ...
+
+    def draw_indicators(self, screen, camera, start_x, start_y, sprite_width):
+        """Menggambar bar health dan stamina di atas hewan."""
+        BAR_HEIGHT = 4
+        BAR_PADDING = 2
+        
+        # Posisi Health Bar
+        health_bar_y = start_y - BAR_HEIGHT - BAR_PADDING
+        
+        # Health Bar
+        health_ratio = self.health / self.max_health
+        health_bar_width = int(health_ratio * sprite_width)
+        pygame.draw.rect(screen, (50, 50, 50), (start_x, health_bar_y, sprite_width, BAR_HEIGHT))
+        pygame.draw.rect(screen, (0, 255, 0), (start_x, health_bar_y, health_bar_width, BAR_HEIGHT))
+
+        # Posisi Stamina Bar
+        stamina_bar_y = health_bar_y - BAR_HEIGHT - BAR_PADDING
+
+        # Stamina Bar
+        stamina_ratio = self.stamina / self.max_stamina
+        stamina_bar_width = int(stamina_ratio * sprite_width)
+        pygame.draw.rect(screen, (50, 50, 50), (start_x, stamina_bar_y, sprite_width, BAR_HEIGHT))
+        pygame.draw.rect(screen, (255, 255, 0), (start_x, stamina_bar_y, stamina_bar_width, BAR_HEIGHT))
+
+
+    def draw(self, screen, camera, show_indicators=False):
         if camera.tile_size < 8 or not (camera.x <= self.pixel_x < camera.x + camera.get_visible_tiles_x() and \
             camera.y <= self.pixel_y < camera.y + camera.get_visible_tiles_y()):
             return
@@ -199,23 +220,23 @@ class Animal:
         
         sprite_height, sprite_width = len(sprite_grid), len(sprite_grid[0])
         pixel_size = camera.tile_size / max(sprite_width, sprite_height, 5)
-        start_x = (self.pixel_x - camera.x) * camera.tile_size + (camera.tile_size - sprite_width * pixel_size) / 2
+        
+        # Posisi sprite di layar
+        sprite_render_width = sprite_width * pixel_size
+        start_x = (self.pixel_x - camera.x) * camera.tile_size + (camera.tile_size - sprite_render_width) / 2
         start_y = (self.pixel_y - camera.y) * camera.tile_size + (camera.tile_size - sprite_height * pixel_size) / 2
+
+        # --- BARU: Panggil fungsi untuk menggambar indikator jika aktif ---
+        if show_indicators:
+            self.draw_indicators(screen, camera, start_x, start_y, sprite_render_width)
+        # -----------------------------------------------------------------
 
         is_flashing_red = self.is_hit and self.hit_flash_timer % 8 < 4
         
         for row_idx, row in enumerate(sprite_grid):
             for col_idx, pixel_value in enumerate(row):
                 if pixel_value > 0:
-                    if is_flashing_red:
-                        draw_color = (255, 20, 20)
-                    else:
-                        color_index = pixel_value - 1
-                        if color_index < len(self.colors):
-                            draw_color = self.colors[color_index]
-                        else:
-                            continue
-                    
+                    draw_color = (255, 20, 20) if is_flashing_red else self.colors[pixel_value - 1]
                     pixel_x_pos = start_x + col_idx * pixel_size
                     pixel_y_pos = start_y + row_idx * pixel_size
                     rect = pygame.Rect(pixel_x_pos, pixel_y_pos, math.ceil(pixel_size), math.ceil(pixel_size))

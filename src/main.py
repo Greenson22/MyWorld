@@ -1,4 +1,4 @@
-# main.py (Versi Diperbarui)
+# main.py (Versi Diperbarui dengan Pengaturan Indikator)
 
 import pygame
 from config.game_config import SCREEN_WIDTH, SCREEN_HEIGHT, CAMERA_SPEED, WORLD_WIDTH, WORLD_HEIGHT
@@ -17,7 +17,14 @@ def main():
     world_map = generate_world()
     animals = []
     camera = Camera(WORLD_WIDTH, WORLD_HEIGHT)
-    terminal = Terminal(info_font)
+    
+    # --- BARU: Pengaturan global untuk game ---
+    game_settings = {
+        "show_indicators": False 
+    }
+    # ----------------------------------------
+    
+    terminal = Terminal(info_font, game_settings)
 
     running = True
     while running:
@@ -25,9 +32,11 @@ def main():
             if event.type == pygame.QUIT:
                 running = False
             
+            # --- DIUBAH: Teruskan game_settings ke terminal ---
             if terminal.is_active:
                 terminal.handle_event(event, world_map, animals, camera)
             else:
+                # ... (event handling lainnya tidak berubah) ...
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     if event.button == 4: camera.zoom_in()
                     elif event.button == 5: camera.zoom_out()
@@ -37,6 +46,7 @@ def main():
                     if event.key == pygame.K_PLUS or event.key == pygame.K_EQUALS: camera.zoom_in()
                     if event.key == pygame.K_MINUS: camera.zoom_out()
 
+
         if not terminal.is_active:
             keys = pygame.key.get_pressed()
             if keys[pygame.K_LEFT]: camera.move(-CAMERA_SPEED, 0)
@@ -44,21 +54,19 @@ def main():
             if keys[pygame.K_UP]: camera.move(0, -CAMERA_SPEED)
             if keys[pygame.K_DOWN]: camera.move(0, CAMERA_SPEED)
             
-        # --- PERUBAHAN DI SINI ---
-        # Panggil metode update untuk setiap hewan untuk gerakan yang halus
         for animal in animals:
             animal.update(world_map, animals)
-
-        # 2. Hapus hewan yang sudah mati dari daftar utama
+        
         animals = [animal for animal in animals if animal.is_alive]
-        # --------------------------
             
         screen.fill((0,0,0))
         
         draw_world(screen, world_map, camera)
         
+        # --- DIUBAH: Teruskan status indikator ke fungsi draw ---
         for animal in animals:
-            animal.draw(screen, camera)
+            animal.draw(screen, camera, game_settings["show_indicators"])
+        # ----------------------------------------------------
 
         draw_ui(screen, camera, info_font)
         terminal.draw(screen)
