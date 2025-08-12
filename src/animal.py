@@ -32,40 +32,61 @@ class Animal:
                 
     def draw(self, screen, camera):
         """
-        Menggambar hewan menggunakan sprite pixel art yang telah ditentukan.
+        Menggambar hewan dengan outline dan beberapa warna.
         """
-        if camera.tile_size < 5:
+        if camera.tile_size < 8: # Butuh zoom lebih besar agar detail terlihat
             return
 
         if not (camera.x <= self.x < camera.x + camera.get_visible_tiles_x() and \
                 camera.y <= self.y < camera.y + camera.get_visible_tiles_y()):
             return
 
-        # Ambil data sprite dan warna dari konfigurasi
+        # Ambil data dari konfigurasi
         species_config = ANIMAL_SPECIES[self.species]
-        color = species_config["color"]
+        colors = species_config["colors"]
+        outline_color = species_config["outline_color"]
         sprite_grid = species_config.get("sprite")
 
         if not sprite_grid:
             return
 
-        # Tentukan ukuran setiap "pixel" dari sprite berdasarkan ukuran tile
+        # Tentukan ukuran "pixel" dari sprite
         sprite_height = len(sprite_grid)
         sprite_width = len(sprite_grid[0])
-        pixel_size = camera.tile_size / max(sprite_width, sprite_height)
+        pixel_size = camera.tile_size / max(sprite_width, sprite_height, 5) # Pastikan pixel tidak terlalu besar
 
-        # Cari titik awal (pojok kiri atas) untuk menggambar sprite agar tetap di tengah tile
+        # Titik awal untuk menggambar sprite di tengah tile
         start_screen_x = (self.x - camera.x) * camera.tile_size + (camera.tile_size - sprite_width * pixel_size) / 2
         start_screen_y = (self.y - camera.y) * camera.tile_size + (camera.tile_size - sprite_height * pixel_size) / 2
 
-        # Loop melalui grid sprite dan gambar setiap pixel
+        # Fungsi untuk menggambar satu pixel
+        def draw_pixel(col_idx, row_idx, color):
+            pixel_x = start_screen_x + col_idx * pixel_size
+            pixel_y = start_screen_y + row_idx * pixel_size
+            rect = pygame.Rect(pixel_x, pixel_y, pixel_size, pixel_size)
+            pygame.draw.rect(screen, color, rect)
+
+        # Gambar outline terlebih dahulu
         for row_idx, row in enumerate(sprite_grid):
             for col_idx, pixel_value in enumerate(row):
-                if pixel_value == 1:
-                    # Hitung posisi pixel di layar
-                    pixel_x = start_screen_x + col_idx * pixel_size
-                    pixel_y = start_screen_y + row_idx * pixel_size
-                    
-                    # Gambar pixel sebagai persegi kecil
-                    rect = pygame.Rect(pixel_x, pixel_y, pixel_size, pixel_size)
-                    pygame.draw.rect(screen, color, rect)
+                if pixel_value != 0:
+                    # Gambar outline di sekitar setiap pixel tubuh
+                    for dx, dy in [(0, 1), (0, -1), (1, 0), (-1, 0)]:
+                        # Cek apakah tetangga adalah bagian kosong dari sprite
+                        nx, ny = col_idx + dx, row_idx + dy
+                        if not (0 <= nx < sprite_width and 0 <= ny < sprite_height and sprite_grid[ny][nx] != 0):
+                            continue
+                        
+                        outline_x = start_screen_x + (col_idx + 0.5 + dx * 0.5) * pixel_size - pixel_size/2
+                        outline_y = start_screen_y + (row_idx + 0.5 + dy * 0.5) * pixel_size - pixel_size/2
+                        rect = pygame.Rect(outline_x, outline_y, pixel_size, pixel_size)
+                        pygame.draw.rect(screen, outline_color, rect)
+
+
+        # Gambar isi tubuh hewan dengan warna-warni
+        for row_idx, row in enumerate(sprite_grid):
+            for col_idx, pixel_value in enumerate(row):
+                if pixel_value > 0: # 1 untuk warna primer, 2 untuk sekunder, dst.
+                    color_index = pixel_value - 1
+                    if color_index < len(colors):
+                        draw_pixel(col_idx, row_idx, colors[color_index])

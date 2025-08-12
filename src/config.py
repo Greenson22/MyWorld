@@ -17,28 +17,37 @@ BEACH = (237, 201, 175)
 BIOME_COLORS = {0: OCEAN, 1: WATER, 2: BEACH, 3: FOREST, 4: GRASSLAND}
 
 # --- BENTUK PIXEL ART HEWAN ---
-# Definisikan bentuk hewan menggunakan grid (1 = ada, 0 = kosong)
+# Definisikan bentuk hewan menggunakan grid.
+# 0 = Kosong, 1 = Warna Primer, 2 = Warna Sekunder
 DEER_SPRITE = [
     [0, 1, 0, 1, 0],
-    [0, 1, 1, 1, 0],
+    [0, 1, 2, 1, 0],
     [0, 0, 1, 1, 1],
     [0, 0, 1, 0, 1],
-    [0, 0, 1, 0, 1]
+    [0, 0, 2, 0, 2]
 ]
 
 WOLF_SPRITE = [
-    [0, 1, 1, 0, 0],
-    [1, 1, 1, 1, 0],
+    [0, 2, 2, 0, 0],
+    [1, 1, 2, 1, 0],
     [0, 1, 1, 1, 1],
     [0, 1, 0, 1, 0],
-    [0, 1, 0, 1, 0]
+    [0, 2, 0, 2, 0]
 ]
 
 # --- KONFIGURASI HEWAN ---
-# Menggunakan "sprite" yang sudah didefinisikan
+# Menambahkan beberapa warna dan warna outline
 ANIMAL_SPECIES = {
-    "DEER": {"color": (139, 69, 19), "sprite": DEER_SPRITE},   # Coklat
-    "WOLF": {"color": (128, 128, 128), "sprite": WOLF_SPRITE}, # Abu-abu
+    "DEER": {
+        "colors": [(139, 69, 19), (160, 82, 45)], # [Warna Primer, Warna Sekunder]
+        "outline_color": (0, 0, 0),              # Hitam untuk outline
+        "sprite": DEER_SPRITE
+    },
+    "WOLF": {
+        "colors": [(128, 128, 128), (169, 169, 169)], # [Abu-abu tua, Abu-abu muda]
+        "outline_color": (20, 20, 20),
+        "sprite": WOLF_SPRITE
+    },
 }
 
 # --- Pengaturan Noise ---
