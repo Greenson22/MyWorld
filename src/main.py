@@ -47,7 +47,10 @@ def main():
         # --- PERUBAHAN DI SINI ---
         # Panggil metode update untuk setiap hewan untuk gerakan yang halus
         for animal in animals:
-            animal.update(world_map)
+            animal.update(world_map, animals)
+
+        # 2. Hapus hewan yang sudah mati dari daftar utama
+        animals = [animal for animal in animals if animal.is_alive]
         # --------------------------
             
         screen.fill((0,0,0))
