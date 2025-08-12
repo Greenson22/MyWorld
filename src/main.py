@@ -25,11 +25,8 @@ def main():
             if event.type == pygame.QUIT:
                 running = False
             
-            # --- PERUBAHAN DI SINI ---
-            # Berikan akses 'camera' ke terminal agar bisa membaca posisi mouse
             if terminal.is_active:
                 terminal.handle_event(event, world_map, animals, camera)
-            # --------------------------
             else:
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     if event.button == 4: camera.zoom_in()
@@ -47,8 +44,11 @@ def main():
             if keys[pygame.K_UP]: camera.move(0, -CAMERA_SPEED)
             if keys[pygame.K_DOWN]: camera.move(0, CAMERA_SPEED)
             
+        # --- PERUBAHAN DI SINI ---
+        # Panggil metode update untuk setiap hewan untuk gerakan yang halus
         for animal in animals:
-            animal.move(world_map)
+            animal.update(world_map)
+        # --------------------------
             
         screen.fill((0,0,0))
         
