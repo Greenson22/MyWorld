@@ -1,8 +1,7 @@
-# src/terminal.py (Versi Diperbarui)
+# src/terminal.py (Versi Diperbarui dengan Autosuggestion)
 
 import pygame
 from config import ANIMAL_SPECIES
-# Impor fungsi baru dari world_generator
 from world_generator import spawn_animal_at, find_random_spawnable_location
 
 class Terminal:
@@ -15,21 +14,42 @@ class Terminal:
         self.history_index = 0
         self.TEXT_COLOR = (255, 255, 255)
         self.BG_COLOR = (0, 0, 0, 180)
-        # --- Atribut untuk kursor berkedip ---
         self.cursor_visible = True
         self.cursor_timer = 0
-        self.CURSOR_BLINK_RATE = 500 # dalam milidetik
+        self.CURSOR_BLINK_RATE = 500
+        
+        self.available_commands = ["spawn", "spawn_at_mouse", "list_animals", "clear", "help", "exit"]
+        
+        # --- BARU: Atribut untuk Autosuggestion ---
+        self.suggestion = ""
+        self.SUGGESTION_COLOR = (128, 128, 128) # Warna abu-abu untuk saran
 
     def toggle(self):
         self.is_active = not self.is_active
         self.input_text = ""
-        self.history_index = 0
+        self.update_suggestion() # Reset saran saat ditutup/buka
 
     def handle_event(self, event, world_data, animals, camera):
         if not self.is_active:
             return
 
         if event.type == pygame.KEYDOWN:
+            # --- BARU: Terima saran dengan Panah Kanan ---
+            if event.key == pygame.K_RIGHT:
+                if self.suggestion:
+                    self.input_text = self.suggestion
+                    self.update_suggestion()
+                    return
+
+            if event.key == pygame.K_TAB:
+                # Prioritaskan menerima saran, baru autocomplete
+                if self.suggestion:
+                    self.input_text = self.suggestion
+                    self.update_suggestion()
+                else:
+                    self.autocomplete()
+                return
+
             if event.key == pygame.K_ESCAPE:
                 self.toggle()
                 return
@@ -38,6 +58,7 @@ class Terminal:
                 if self.history_index < len(self.command_history):
                     self.history_index += 1
                     self.input_text = self.command_history[-self.history_index]
+                self.update_suggestion()
                 return
             
             if event.key == pygame.K_DOWN:
@@ -47,18 +68,72 @@ class Terminal:
                 else:
                     self.history_index = 0
                     self.input_text = ""
+                self.update_suggestion()
                 return
 
             if event.key == pygame.K_RETURN:
                 self.process_command(world_data, animals, camera)
                 self.input_text = ""
-                self.history_index = 0
             elif event.key == pygame.K_BACKSPACE:
                 self.input_text = self.input_text[:-1]
             else:
                 self.input_text += event.unicode
-                self.history_index = 0
+            
+            self.history_index = 0
+            self.update_suggestion() # Perbarui saran setiap kali input berubah
 
+    def update_suggestion(self):
+        """Memperbarui teks saran berdasarkan input saat ini."""
+        self.suggestion = ""
+        if not self.input_text:
+            return
+
+        parts = self.input_text.split(" ")
+        word_to_complete = parts[-1].lower()
+
+        if not word_to_complete:
+            return
+            
+        # Skenario 1: Melengkapi perintah
+        if len(parts) == 1:
+            matches = [cmd for cmd in self.available_commands if cmd.startswith(word_to_complete)]
+            if matches:
+                self.suggestion = matches[0] + self.input_text[len(word_to_complete):]
+        
+        # Skenario 2: Melengkapi argumen (nama hewan)
+        elif len(parts) > 1:
+            command = parts[0].lower()
+            if command in ["spawn", "spawn_at_mouse"]:
+                available_species = [s.lower() for s in ANIMAL_SPECIES.keys()]
+                matches = [sp for sp in available_species if sp.startswith(word_to_complete)]
+                if matches:
+                    parts[-1] = matches[0]
+                    self.suggestion = " ".join(parts)
+
+        # Jangan tampilkan saran jika sama persis dengan input
+        if self.suggestion.lower() == self.input_text.lower():
+            self.suggestion = ""
+            
+    def autocomplete(self):
+        """Menampilkan beberapa opsi jika ada lebih dari satu kecocokan."""
+        parts = self.input_text.split()
+        if not parts or self.input_text.endswith(' '):
+            return
+
+        word_to_complete = parts[-1]
+        
+        if len(parts) == 1:
+            matches = [cmd for cmd in self.available_commands if cmd.startswith(word_to_complete)]
+            if len(matches) > 1: self.history.append("Pilihan: " + ", ".join(matches))
+
+        elif len(parts) >= 2:
+            command = parts[0]
+            if command in ["spawn", "spawn_at_mouse"]:
+                available_species = [s.lower() for s in ANIMAL_SPECIES.keys()]
+                matches = [sp for sp in available_species if sp.startswith(word_to_complete)]
+                if len(matches) > 1: self.history.append("Spesies: " + ", ".join(matches))
+    
+    # ... (metode process_command tetap sama persis, tidak perlu diubah) ...
     def process_command(self, world_data, animals, camera):
         command = self.input_text.strip().lower()
         self.history.append(f"> {command}")
@@ -69,13 +144,13 @@ class Terminal:
         
         parts = command.split()
         if not parts:
+            self.update_suggestion()
             return
 
         cmd = parts[0]
         args = parts[1:]
 
         if cmd == "spawn":
-            # --- LOGIKA BARU: SPAWN BANYAK HEWAN ---
             if len(args) == 2:
                 species = args[0].upper()
                 try:
@@ -96,7 +171,6 @@ class Terminal:
 
                 except ValueError:
                     self.history.append("Error: Jumlah harus berupa angka.")
-            # --- Logika lama tetap berfungsi ---
             elif len(args) == 3:
                 species = args[0].upper()
                 try:
@@ -112,7 +186,6 @@ class Terminal:
                 self.history.append("Error: Gunakan format -> spawn <sp> <jumlah> atau spawn <sp> <x> <y>")
         
         elif cmd == "spawn_at_mouse":
-            # ... (logika tidak berubah)
             if len(args) == 1:
                 species = args[0].upper()
                 if species in ANIMAL_SPECIES:
@@ -151,12 +224,13 @@ class Terminal:
 
         if len(self.history) > 15:
             self.history.pop(0)
+        
+        self.update_suggestion()
 
     def draw(self, screen):
         if not self.is_active:
             return
 
-        # --- LOGIKA KURSOR BERKEDIP ---
         time_now = pygame.time.get_ticks()
         if time_now - self.cursor_timer > self.CURSOR_BLINK_RATE:
             self.cursor_timer = time_now
@@ -165,14 +239,27 @@ class Terminal:
         terminal_surface = pygame.Surface((screen.get_width(), screen.get_height() // 2), pygame.SRCALPHA)
         terminal_surface.fill(self.BG_COLOR)
         
-        # Tampilkan kursor jika visible
-        prompt_text = f"> {self.input_text}"
-        if self.cursor_visible:
-            prompt_text += "_"
-            
-        input_prompt = self.font.render(prompt_text, True, self.TEXT_COLOR)
-        terminal_surface.blit(input_prompt, (10, terminal_surface.get_height() - 30))
+        # --- LOGIKA DRAWING BARU UNTUK SARAN ---
+        prompt = "> "
+        
+        # Render saran (teks abu-abu) di belakang
+        if self.suggestion:
+            suggestion_surface = self.font.render(self.suggestion, True, self.SUGGESTION_COLOR)
+            terminal_surface.blit(suggestion_surface, (10 + self.font.size(prompt)[0], terminal_surface.get_height() - 30))
 
+        # Render teks input pengguna di atas saran
+        input_surface_text = self.input_text
+        if self.cursor_visible:
+            input_surface_text += "_"
+        
+        input_surface = self.font.render(input_surface_text, True, self.TEXT_COLOR)
+        
+        # Gabungkan prompt dan input
+        full_prompt_surface = self.font.render(prompt, True, self.TEXT_COLOR)
+        terminal_surface.blit(full_prompt_surface, (10, terminal_surface.get_height() - 30))
+        terminal_surface.blit(input_surface, (10 + full_prompt_surface.get_width(), terminal_surface.get_height() - 30))
+        
+        # Tampilkan riwayat
         y_pos = terminal_surface.get_height() - 60
         for line in reversed(self.history):
             history_surface = self.font.render(line, True, self.TEXT_COLOR)
