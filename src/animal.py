@@ -1,4 +1,4 @@
-# src/animal.py (Versi Diperbarui dengan Sifat Individual)
+# src/animal.py (Versi Diperbarui dengan Warna Unik)
 
 import random
 import pygame
@@ -12,8 +12,14 @@ class Animal:
         self.y = y
         self.species = species
         
-        # --- BARU: Ambil sifat dari konfigurasi ---
         species_config = ANIMAL_SPECIES[self.species]
+        
+        # --- BARU: Pilih palet warna acak saat hewan lahir ---
+        selected_palette = random.choice(species_config["palettes"])
+        self.colors = selected_palette["colors"]
+        self.outline_color = selected_palette["outline_color"]
+        # ----------------------------------------------------
+
         self.speed = species_config.get("speed", 0.04)
         self.wander_chance = species_config.get("wander_chance", 0.01)
         self.health = species_config.get("health", 100)
@@ -30,7 +36,7 @@ class Animal:
         self.animation_speed = 15 
         self.animation_timer = 0
         
-        self.direction = 'right' # Arah default
+        self.direction = 'right'
 
     def update(self, world_data):
         if self.is_moving:
@@ -55,12 +61,10 @@ class Animal:
                 self.pixel_x += (dx / distance) * self.speed
                 self.pixel_y += (dy / distance) * self.speed
         else:
-            # --- DIUBAH: Gunakan wander_chance dari sifat hewan ---
             if random.random() < self.wander_chance:
                 self.find_new_target(world_data)
 
     def find_new_target(self, world_data):
-        """Mencari target baru dan menentukan arah hadap."""
         move_x = random.randint(-1, 1)
         move_y = random.randint(-1, 1)
 
@@ -83,9 +87,6 @@ class Animal:
                 self.is_moving = True
 
     def draw(self, screen, camera):
-        """
-        Menggambar hewan dan membalik sprite jika menghadap ke kiri.
-        """
         if camera.tile_size < 8:
             return
 
@@ -93,11 +94,12 @@ class Animal:
                 camera.y <= self.pixel_y < camera.y + camera.get_visible_tiles_y()):
             return
 
-        species_config = ANIMAL_SPECIES[self.species]
-        colors = species_config["colors"]
-        outline_color = species_config["outline_color"]
+        # --- DIUBAH: Gunakan warna instance, bukan dari config global ---
+        colors = self.colors
+        outline_color = self.outline_color
+        # -----------------------------------------------------------------
         
-        sprite_list = species_config.get("sprites")
+        sprite_list = ANIMAL_SPECIES[self.species].get("sprites")
         if not sprite_list:
             return
             
