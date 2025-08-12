@@ -40,11 +40,19 @@ ANIMAL_SPECIES = {
     "DEER": {
         "colors": [(139, 69, 19), (160, 82, 45)],
         "outline_color": (0, 0, 0),
-        "sprites": [DEER_SPRITE_IDLE, DEER_SPRITE_WALK]
+        "sprites": [DEER_SPRITE_IDLE, DEER_SPRITE_WALK],
+        "speed": 0.05,  # Kecepatan gerak Rusa
+        "wander_chance": 0.01, # Peluang untuk bergerak acak
+        "health": 100,
+        "diet": "herbivore"
     },
     "WOLF": {
         "colors": [(128, 128, 128), (169, 169, 169)],
         "outline_color": (20, 20, 20),
-        "sprites": [WOLF_SPRITE_IDLE, WOLF_SPRITE_WALK]
+        "sprites": [WOLF_SPRITE_IDLE, WOLF_SPRITE_WALK],
+        "speed": 0.04,  # Kecepatan gerak Serigala
+        "wander_chance": 0.02, # Peluang untuk bergerak acak
+        "health": 150,
+        "diet": "carnivore"
     },
 }

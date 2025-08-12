@@ -1,4 +1,4 @@
-# src/animal.py (Versi Diperbarui dengan Arah Gerak)
+# src/animal.py (Versi Diperbarui dengan Sifat Individual)
 
 import random
 import pygame
@@ -12,19 +12,24 @@ class Animal:
         self.y = y
         self.species = species
         
+        # --- BARU: Ambil sifat dari konfigurasi ---
+        species_config = ANIMAL_SPECIES[self.species]
+        self.speed = species_config.get("speed", 0.04)
+        self.wander_chance = species_config.get("wander_chance", 0.01)
+        self.health = species_config.get("health", 100)
+        self.diet = species_config.get("diet", "herbivore")
+
         self.pixel_x = float(x)
         self.pixel_y = float(y)
 
         self.target_x = x
         self.target_y = y
         self.is_moving = False
-        self.speed = 0.04
 
         self.current_frame = 0
         self.animation_speed = 15 
         self.animation_timer = 0
         
-        # --- BARU: Melacak arah hadap hewan ---
         self.direction = 'right' # Arah default
 
     def update(self, world_data):
@@ -50,7 +55,8 @@ class Animal:
                 self.pixel_x += (dx / distance) * self.speed
                 self.pixel_y += (dy / distance) * self.speed
         else:
-            if random.random() < 0.01:
+            # --- DIUBAH: Gunakan wander_chance dari sifat hewan ---
+            if random.random() < self.wander_chance:
                 self.find_new_target(world_data)
 
     def find_new_target(self, world_data):
@@ -61,12 +67,10 @@ class Animal:
         if move_x == 0 and move_y == 0:
             return
 
-        # --- BARU: Perbarui arah berdasarkan gerakan horizontal ---
         if move_x > 0:
             self.direction = 'right'
         elif move_x < 0:
             self.direction = 'left'
-        # Jika move_x == 0, arah tidak berubah
 
         new_target_x = self.x + move_x
         new_target_y = self.y + move_y
@@ -99,7 +103,6 @@ class Animal:
             
         original_sprite_grid = sprite_list[self.current_frame]
 
-        # --- BARU: Balik sprite jika menghadap ke kanan ---
         if self.direction == 'right':
             sprite_grid = [row[::-1] for row in original_sprite_grid]
         else:
@@ -118,7 +121,6 @@ class Animal:
             rect = pygame.Rect(pixel_x, pixel_y, pixel_size, pixel_size)
             pygame.draw.rect(screen, color, rect)
         
-        # (Logika menggambar outline dan tubuh hewan tidak berubah)
         for row_idx, row in enumerate(sprite_grid):
             for col_idx, pixel_value in enumerate(row):
                 if pixel_value != 0:
