@@ -1,4 +1,4 @@
-# world_generator.py (Versi Diperbaiki)
+# world_generator.py (Versi Diperbarui)
 
 import noise
 import numpy as np
@@ -33,7 +33,6 @@ def generate_world():
     
     return world_data
 
-# --- FUNGSI DIPERBARUI ---
 def spawn_animal_at(world_data, animals_list, species, x, y):
     """
     Memunculkan satu hewan di koordinat tertentu jika valid.
@@ -45,11 +44,20 @@ def spawn_animal_at(world_data, animals_list, species, x, y):
     if world_data[x][y] not in [3, 4]: 
         return f"Error: Tidak bisa spawn di air. Koordinat ({x},{y}) bukan daratan."
 
-    # --- BARIS YANG DIPERBAIKI ---
-    # Hapus argumen terakhir (symbol) karena sudah tidak digunakan di kelas Animal
     animal = Animal(x, y, species)
-    # -----------------------------
-    
     animals_list.append(animal)
     
     return f"Berhasil spawn {species} di ({x},{y})."
+
+# --- FUNGSI BARU ---
+def find_random_spawnable_location(world_data, max_attempts=100):
+    """
+    Mencari koordinat daratan (bukan air) secara acak.
+    Mengembalikan (x, y) jika berhasil, atau None jika gagal.
+    """
+    for _ in range(max_attempts):
+        x = random.randint(0, WORLD_WIDTH - 1)
+        y = random.randint(0, WORLD_HEIGHT - 1)
+        if world_data[x][y] in [3, 4]: # 3: Forest, 4: Grassland
+            return x, y
+    return None # Gagal menemukan lokasi setelah beberapa kali percobaan

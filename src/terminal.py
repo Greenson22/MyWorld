@@ -2,7 +2,8 @@
 
 import pygame
 from config import ANIMAL_SPECIES
-from world_generator import spawn_animal_at
+# Impor fungsi baru dari world_generator
+from world_generator import spawn_animal_at, find_random_spawnable_location
 
 class Terminal:
     def __init__(self, font):
@@ -14,13 +15,16 @@ class Terminal:
         self.history_index = 0
         self.TEXT_COLOR = (255, 255, 255)
         self.BG_COLOR = (0, 0, 0, 180)
+        # --- Atribut untuk kursor berkedip ---
+        self.cursor_visible = True
+        self.cursor_timer = 0
+        self.CURSOR_BLINK_RATE = 500 # dalam milidetik
 
     def toggle(self):
         self.is_active = not self.is_active
         self.input_text = ""
         self.history_index = 0
 
-    # Tambahkan 'camera' sebagai parameter
     def handle_event(self, event, world_data, animals, camera):
         if not self.is_active:
             return
@@ -46,7 +50,6 @@ class Terminal:
                 return
 
             if event.key == pygame.K_RETURN:
-                # Teruskan 'camera' ke process_command
                 self.process_command(world_data, animals, camera)
                 self.input_text = ""
                 self.history_index = 0
@@ -56,7 +59,6 @@ class Terminal:
                 self.input_text += event.unicode
                 self.history_index = 0
 
-    # Tambahkan 'camera' sebagai parameter
     def process_command(self, world_data, animals, camera):
         command = self.input_text.strip().lower()
         self.history.append(f"> {command}")
@@ -73,7 +75,29 @@ class Terminal:
         args = parts[1:]
 
         if cmd == "spawn":
-            if len(args) == 3:
+            # --- LOGIKA BARU: SPAWN BANYAK HEWAN ---
+            if len(args) == 2:
+                species = args[0].upper()
+                try:
+                    amount = int(args[1])
+                    if species not in ANIMAL_SPECIES:
+                        self.history.append(f"Error: Spesies '{species}' tidak dikenal.")
+                        return
+
+                    spawned_count = 0
+                    for _ in range(amount):
+                        location = find_random_spawnable_location(world_data)
+                        if location:
+                            x, y = location
+                            spawn_animal_at(world_data, animals, species, x, y)
+                            spawned_count += 1
+                    
+                    self.history.append(f"Berhasil spawn {spawned_count}/{amount} {species.lower()}.")
+
+                except ValueError:
+                    self.history.append("Error: Jumlah harus berupa angka.")
+            # --- Logika lama tetap berfungsi ---
+            elif len(args) == 3:
                 species = args[0].upper()
                 try:
                     x, y = int(args[1]), int(args[2])
@@ -85,26 +109,23 @@ class Terminal:
                 except ValueError:
                     self.history.append("Error: Koordinat harus berupa angka.")
             else:
-                self.history.append("Error: Gunakan format -> spawn <species> <x> <y>")
+                self.history.append("Error: Gunakan format -> spawn <sp> <jumlah> atau spawn <sp> <x> <y>")
         
-        # --- PERINTAH BARU: SPAWN DI POSISI MOUSE ---
         elif cmd == "spawn_at_mouse":
+            # ... (logika tidak berubah)
             if len(args) == 1:
                 species = args[0].upper()
                 if species in ANIMAL_SPECIES:
-                    # Konversi posisi layar mouse ke koordinat dunia
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     world_x = int(camera.x + mouse_x / camera.tile_size)
                     world_y = int(camera.y + mouse_y / camera.tile_size)
-                    
                     result = spawn_animal_at(world_data, animals, species, world_x, world_y)
                     self.history.append(result)
                 else:
                     self.history.append(f"Error: Spesies '{species}' tidak dikenal.")
             else:
                 self.history.append("Error: Gunakan format -> spawn_at_mouse <species>")
-
-        # --- PERINTAH BARU: LIHAT DAFTAR HEWAN ---
+        
         elif cmd == "list_animals":
             self.history.append("Spesies hewan yang tersedia:")
             for species_name in ANIMAL_SPECIES.keys():
@@ -115,11 +136,12 @@ class Terminal:
 
         elif cmd == "help":
             self.history.append("Perintah yang tersedia:")
-            self.history.append("  spawn <sp> <x> <y>      - Memunculkan hewan di koordinat.")
-            self.history.append("  spawn_at_mouse <sp>     - Memunculkan hewan di posisi mouse.")
-            self.history.append("  list_animals              - Menampilkan daftar hewan.")
-            self.history.append("  clear                     - Membersihkan histori terminal.")
-            self.history.append("  exit                      - Menutup terminal.")
+            self.history.append("  spawn <sp> <jumlah>       - Memunculkan beberapa hewan acak.")
+            self.history.append("  spawn <sp> <x> <y>        - Memunculkan hewan di koordinat.")
+            self.history.append("  spawn_at_mouse <sp>       - Memunculkan hewan di posisi mouse.")
+            self.history.append("  list_animals                - Menampilkan daftar hewan.")
+            self.history.append("  clear                       - Membersihkan histori terminal.")
+            self.history.append("  exit                        - Menutup terminal.")
 
         elif cmd == "exit":
             self.toggle()
@@ -134,10 +156,21 @@ class Terminal:
         if not self.is_active:
             return
 
+        # --- LOGIKA KURSOR BERKEDIP ---
+        time_now = pygame.time.get_ticks()
+        if time_now - self.cursor_timer > self.CURSOR_BLINK_RATE:
+            self.cursor_timer = time_now
+            self.cursor_visible = not self.cursor_visible
+
         terminal_surface = pygame.Surface((screen.get_width(), screen.get_height() // 2), pygame.SRCALPHA)
         terminal_surface.fill(self.BG_COLOR)
         
-        input_prompt = self.font.render(f"> {self.input_text}", True, self.TEXT_COLOR)
+        # Tampilkan kursor jika visible
+        prompt_text = f"> {self.input_text}"
+        if self.cursor_visible:
+            prompt_text += "_"
+            
+        input_prompt = self.font.render(prompt_text, True, self.TEXT_COLOR)
         terminal_surface.blit(input_prompt, (10, terminal_surface.get_height() - 30))
 
         y_pos = terminal_surface.get_height() - 60
