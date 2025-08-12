@@ -1,4 +1,4 @@
-# src/animal.py
+# src/animal.py (Versi Diperbarui)
 
 import random
 import pygame
@@ -9,8 +9,6 @@ class Animal:
         self.x = x
         self.y = y
         self.species = species
-        # Hapus 'symbol', karena kita akan menggambar langsung
-        # self.symbol = symbol 
 
     def move(self, world_data):
         """
@@ -34,26 +32,40 @@ class Animal:
                 
     def draw(self, screen, camera):
         """
-        Menggambar representasi visual hewan di layar.
+        Menggambar hewan menggunakan sprite pixel art yang telah ditentukan.
         """
-        # Hanya render jika tile cukup besar
         if camera.tile_size < 5:
             return
 
-        # Cek apakah hewan berada dalam pandangan kamera
         if not (camera.x <= self.x < camera.x + camera.get_visible_tiles_x() and \
                 camera.y <= self.y < camera.y + camera.get_visible_tiles_y()):
             return
 
-        screen_x = (self.x - camera.x) * camera.tile_size
-        screen_y = (self.y - camera.y) * camera.tile_size
-        
-        # Ambil warna dari konfigurasi
-        color = ANIMAL_SPECIES[self.species]["color"]
-        
-        # Gambar hewan sebagai lingkaran di tengah tile
-        center_x = screen_x + camera.tile_size / 2
-        center_y = screen_y + camera.tile_size / 2
-        radius = camera.tile_size / 3 # Ukuran radius hewan
-        
-        pygame.draw.circle(screen, color, (center_x, center_y), radius)
+        # Ambil data sprite dan warna dari konfigurasi
+        species_config = ANIMAL_SPECIES[self.species]
+        color = species_config["color"]
+        sprite_grid = species_config.get("sprite")
+
+        if not sprite_grid:
+            return
+
+        # Tentukan ukuran setiap "pixel" dari sprite berdasarkan ukuran tile
+        sprite_height = len(sprite_grid)
+        sprite_width = len(sprite_grid[0])
+        pixel_size = camera.tile_size / max(sprite_width, sprite_height)
+
+        # Cari titik awal (pojok kiri atas) untuk menggambar sprite agar tetap di tengah tile
+        start_screen_x = (self.x - camera.x) * camera.tile_size + (camera.tile_size - sprite_width * pixel_size) / 2
+        start_screen_y = (self.y - camera.y) * camera.tile_size + (camera.tile_size - sprite_height * pixel_size) / 2
+
+        # Loop melalui grid sprite dan gambar setiap pixel
+        for row_idx, row in enumerate(sprite_grid):
+            for col_idx, pixel_value in enumerate(row):
+                if pixel_value == 1:
+                    # Hitung posisi pixel di layar
+                    pixel_x = start_screen_x + col_idx * pixel_size
+                    pixel_y = start_screen_y + row_idx * pixel_size
+                    
+                    # Gambar pixel sebagai persegi kecil
+                    rect = pygame.Rect(pixel_x, pixel_y, pixel_size, pixel_size)
+                    pygame.draw.rect(screen, color, rect)

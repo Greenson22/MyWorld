@@ -16,11 +16,29 @@ FOREST = (34, 87, 20)
 BEACH = (237, 201, 175)
 BIOME_COLORS = {0: OCEAN, 1: WATER, 2: BEACH, 3: FOREST, 4: GRASSLAND}
 
+# --- BENTUK PIXEL ART HEWAN ---
+# Definisikan bentuk hewan menggunakan grid (1 = ada, 0 = kosong)
+DEER_SPRITE = [
+    [0, 1, 0, 1, 0],
+    [0, 1, 1, 1, 0],
+    [0, 0, 1, 1, 1],
+    [0, 0, 1, 0, 1],
+    [0, 0, 1, 0, 1]
+]
+
+WOLF_SPRITE = [
+    [0, 1, 1, 0, 0],
+    [1, 1, 1, 1, 0],
+    [0, 1, 1, 1, 1],
+    [0, 1, 0, 1, 0],
+    [0, 1, 0, 1, 0]
+]
+
 # --- KONFIGURASI HEWAN ---
-# Hapus "symbol" dan hanya sisakan warna
+# Menggunakan "sprite" yang sudah didefinisikan
 ANIMAL_SPECIES = {
-    "DEER": {"color": (139, 69, 19)},   # Coklat
-    "WOLF": {"color": (128, 128, 128)}, # Abu-abu
+    "DEER": {"color": (139, 69, 19), "sprite": DEER_SPRITE},   # Coklat
+    "WOLF": {"color": (128, 128, 128), "sprite": WOLF_SPRITE}, # Abu-abu
 }
 
 # --- Pengaturan Noise ---
