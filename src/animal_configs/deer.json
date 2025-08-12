@@ -1,0 +1,24 @@
+{
+  "palettes": [
+    { "colors": [[139, 69, 19], [160, 82, 45]], "outline_color": [0, 0, 0] },
+    { "colors": [[210, 180, 140], [205, 133, 63]], "outline_color": [54, 30, 8] },
+    { "colors": [[101, 67, 33], [85, 51, 17]], "outline_color": [0, 0, 0] }
+  ],
+  "sprites": {
+    "idle": [
+      [0, 1, 0, 1, 0], [0, 1, 2, 1, 0], [0, 0, 1, 1, 1], [0, 0, 1, 0, 1], [0, 0, 2, 0, 2]
+    ],
+    "walk": [
+      [0, 1, 0, 1, 0], [0, 1, 2, 1, 0], [0, 0, 1, 1, 1], [0, 1, 0, 1, 0], [2, 0, 2, 0, 0]
+    ]
+  },
+  "speed": 0.06,
+  "wander_chance": 0.01,
+  "health": 50,
+  "diet": "herbivore",
+  "detection_radius": 8,
+  "predators": ["WOLF"],
+  "prey": [],
+  "max_stamina": 100,
+  "stamina_recovery_rate": 0.5
+}
