@@ -10,33 +10,29 @@ class Terminal:
         self.input_text = ""
         self.font = font
         self.history = []
-        self.command_history = [] # Menyimpan riwayat perintah yang diketik
-        self.history_index = 0    # Indeks untuk navigasi riwayat perintah
+        self.command_history = []
+        self.history_index = 0
         self.TEXT_COLOR = (255, 255, 255)
-        self.BG_COLOR = (0, 0, 0, 180) # Hitam dengan transparansi
+        self.BG_COLOR = (0, 0, 0, 180)
 
     def toggle(self):
-        """Mengaktifkan atau menonaktifkan terminal."""
         self.is_active = not self.is_active
-        self.input_text = ""      # Reset input setiap kali dibuka/ditutup
-        self.history_index = 0    # Reset posisi riwayat
+        self.input_text = ""
+        self.history_index = 0
 
-    def handle_event(self, event, world_data, animals):
-        """Menangani input keyboard saat terminal aktif."""
+    # Tambahkan 'camera' sebagai parameter
+    def handle_event(self, event, world_data, animals, camera):
         if not self.is_active:
             return
 
         if event.type == pygame.KEYDOWN:
-            # --- FITUR BARU: KELUAR DENGAN TOMBOL ESC ---
             if event.key == pygame.K_ESCAPE:
                 self.toggle()
                 return
             
-            # --- FITUR BARU: NAVIGASI RIWAYAT PERINTAH ---
             if event.key == pygame.K_UP:
                 if self.history_index < len(self.command_history):
                     self.history_index += 1
-                    # Ambil perintah dari belakang list
                     self.input_text = self.command_history[-self.history_index]
                 return
             
@@ -45,31 +41,27 @@ class Terminal:
                     self.history_index -= 1
                     self.input_text = self.command_history[-self.history_index]
                 else:
-                    # Kembali ke input kosong jika sudah di perintah terbaru
                     self.history_index = 0
                     self.input_text = ""
                 return
 
             if event.key == pygame.K_RETURN:
-                self.process_command(world_data, animals)
+                # Teruskan 'camera' ke process_command
+                self.process_command(world_data, animals, camera)
                 self.input_text = ""
-                self.history_index = 0 # Reset riwayat setelah enter
+                self.history_index = 0
             elif event.key == pygame.K_BACKSPACE:
                 self.input_text = self.input_text[:-1]
             else:
                 self.input_text += event.unicode
-                # Jika mulai mengetik, keluar dari mode navigasi riwayat
-                self.history_index = 0 
+                self.history_index = 0
 
-
-    def process_command(self, world_data, animals):
-        """Mem-parsing dan mengeksekusi perintah dari input."""
+    # Tambahkan 'camera' sebagai parameter
+    def process_command(self, world_data, animals, camera):
         command = self.input_text.strip().lower()
         self.history.append(f"> {command}")
         
-        # --- PERUBAHAN: SIMPAN PERINTAH KE RIWAYAT ---
-        if command: # Hanya simpan jika perintah tidak kosong
-            # Hindari duplikat perintah terakhir
+        if command:
             if not self.command_history or self.command_history[-1] != command:
                 self.command_history.append(command)
         
@@ -95,14 +87,39 @@ class Terminal:
             else:
                 self.history.append("Error: Gunakan format -> spawn <species> <x> <y>")
         
+        # --- PERINTAH BARU: SPAWN DI POSISI MOUSE ---
+        elif cmd == "spawn_at_mouse":
+            if len(args) == 1:
+                species = args[0].upper()
+                if species in ANIMAL_SPECIES:
+                    # Konversi posisi layar mouse ke koordinat dunia
+                    mouse_x, mouse_y = pygame.mouse.get_pos()
+                    world_x = int(camera.x + mouse_x / camera.tile_size)
+                    world_y = int(camera.y + mouse_y / camera.tile_size)
+                    
+                    result = spawn_animal_at(world_data, animals, species, world_x, world_y)
+                    self.history.append(result)
+                else:
+                    self.history.append(f"Error: Spesies '{species}' tidak dikenal.")
+            else:
+                self.history.append("Error: Gunakan format -> spawn_at_mouse <species>")
+
+        # --- PERINTAH BARU: LIHAT DAFTAR HEWAN ---
+        elif cmd == "list_animals":
+            self.history.append("Spesies hewan yang tersedia:")
+            for species_name in ANIMAL_SPECIES.keys():
+                self.history.append(f"  - {species_name.lower()}")
+
         elif cmd == "clear":
             self.history.clear()
 
         elif cmd == "help":
             self.history.append("Perintah yang tersedia:")
-            self.history.append("  spawn <species> <x> <y>  - Memunculkan hewan.")
-            self.history.append("  clear                      - Membersihkan histori terminal.")
-            self.history.append("  exit                       - Menutup terminal.")
+            self.history.append("  spawn <sp> <x> <y>      - Memunculkan hewan di koordinat.")
+            self.history.append("  spawn_at_mouse <sp>     - Memunculkan hewan di posisi mouse.")
+            self.history.append("  list_animals              - Menampilkan daftar hewan.")
+            self.history.append("  clear                     - Membersihkan histori terminal.")
+            self.history.append("  exit                      - Menutup terminal.")
 
         elif cmd == "exit":
             self.toggle()
@@ -113,9 +130,7 @@ class Terminal:
         if len(self.history) > 15:
             self.history.pop(0)
 
-
     def draw(self, screen):
-        """Menggambar antarmuka terminal ke layar."""
         if not self.is_active:
             return
 

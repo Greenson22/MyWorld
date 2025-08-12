@@ -3,7 +3,7 @@
 import pygame
 from config import SCREEN_WIDTH, SCREEN_HEIGHT, CAMERA_SPEED, WORLD_WIDTH, WORLD_HEIGHT
 from world_generator import generate_world
-from renderer import draw_world, draw_ui # Hapus draw_animals dari import
+from renderer import draw_world, draw_ui
 from camera import Camera
 from terminal import Terminal
 
@@ -25,8 +25,11 @@ def main():
             if event.type == pygame.QUIT:
                 running = False
             
+            # --- PERUBAHAN DI SINI ---
+            # Berikan akses 'camera' ke terminal agar bisa membaca posisi mouse
             if terminal.is_active:
-                terminal.handle_event(event, world_map, animals)
+                terminal.handle_event(event, world_map, animals, camera)
+            # --------------------------
             else:
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     if event.button == 4: camera.zoom_in()
@@ -51,11 +54,8 @@ def main():
         
         draw_world(screen, world_map, camera)
         
-        # --- PERUBAHAN UTAMA DI SINI ---
-        # Panggil metode draw untuk setiap hewan
         for animal in animals:
             animal.draw(screen, camera)
-        # --------------------------------
 
         draw_ui(screen, camera, info_font)
         terminal.draw(screen)
