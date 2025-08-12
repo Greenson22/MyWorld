@@ -1,4 +1,4 @@
-# src/terminal.py
+# src/terminal.py (Versi Diperbarui)
 
 import pygame
 from config import ANIMAL_SPECIES
@@ -10,13 +10,16 @@ class Terminal:
         self.input_text = ""
         self.font = font
         self.history = []
+        self.command_history = [] # Menyimpan riwayat perintah yang diketik
+        self.history_index = 0    # Indeks untuk navigasi riwayat perintah
         self.TEXT_COLOR = (255, 255, 255)
         self.BG_COLOR = (0, 0, 0, 180) # Hitam dengan transparansi
 
     def toggle(self):
         """Mengaktifkan atau menonaktifkan terminal."""
         self.is_active = not self.is_active
-        self.input_text = "" # Reset input setiap kali dibuka
+        self.input_text = ""      # Reset input setiap kali dibuka/ditutup
+        self.history_index = 0    # Reset posisi riwayat
 
     def handle_event(self, event, world_data, animals):
         """Menangani input keyboard saat terminal aktif."""
@@ -24,18 +27,51 @@ class Terminal:
             return
 
         if event.type == pygame.KEYDOWN:
+            # --- FITUR BARU: KELUAR DENGAN TOMBOL ESC ---
+            if event.key == pygame.K_ESCAPE:
+                self.toggle()
+                return
+            
+            # --- FITUR BARU: NAVIGASI RIWAYAT PERINTAH ---
+            if event.key == pygame.K_UP:
+                if self.history_index < len(self.command_history):
+                    self.history_index += 1
+                    # Ambil perintah dari belakang list
+                    self.input_text = self.command_history[-self.history_index]
+                return
+            
+            if event.key == pygame.K_DOWN:
+                if self.history_index > 1:
+                    self.history_index -= 1
+                    self.input_text = self.command_history[-self.history_index]
+                else:
+                    # Kembali ke input kosong jika sudah di perintah terbaru
+                    self.history_index = 0
+                    self.input_text = ""
+                return
+
             if event.key == pygame.K_RETURN:
                 self.process_command(world_data, animals)
                 self.input_text = ""
+                self.history_index = 0 # Reset riwayat setelah enter
             elif event.key == pygame.K_BACKSPACE:
                 self.input_text = self.input_text[:-1]
             else:
                 self.input_text += event.unicode
+                # Jika mulai mengetik, keluar dari mode navigasi riwayat
+                self.history_index = 0 
+
 
     def process_command(self, world_data, animals):
         """Mem-parsing dan mengeksekusi perintah dari input."""
         command = self.input_text.strip().lower()
         self.history.append(f"> {command}")
+        
+        # --- PERUBAHAN: SIMPAN PERINTAH KE RIWAYAT ---
+        if command: # Hanya simpan jika perintah tidak kosong
+            # Hindari duplikat perintah terakhir
+            if not self.command_history or self.command_history[-1] != command:
+                self.command_history.append(command)
         
         parts = command.split()
         if not parts:
@@ -45,7 +81,6 @@ class Terminal:
         args = parts[1:]
 
         if cmd == "spawn":
-            # Perintah: spawn <species> <x> <y>
             if len(args) == 3:
                 species = args[0].upper()
                 try:
@@ -75,7 +110,6 @@ class Terminal:
         else:
             self.history.append(f"Perintah tidak dikenal: '{cmd}'. Ketik 'help' untuk bantuan.")
 
-        # Batasi panjang histori agar tidak terlalu banyak
         if len(self.history) > 15:
             self.history.pop(0)
 
@@ -85,15 +119,12 @@ class Terminal:
         if not self.is_active:
             return
 
-        # Buat permukaan semi-transparan untuk latar belakang
         terminal_surface = pygame.Surface((screen.get_width(), screen.get_height() // 2), pygame.SRCALPHA)
         terminal_surface.fill(self.BG_COLOR)
         
-        # Gambar input text saat ini
         input_prompt = self.font.render(f"> {self.input_text}", True, self.TEXT_COLOR)
         terminal_surface.blit(input_prompt, (10, terminal_surface.get_height() - 30))
 
-        # Gambar histori perintah
         y_pos = terminal_surface.get_height() - 60
         for line in reversed(self.history):
             history_surface = self.font.render(line, True, self.TEXT_COLOR)
