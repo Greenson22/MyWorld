@@ -1,9 +1,8 @@
-# renderer.py (Versi Diperbarui dengan Hewan)
+# renderer.py (Versi Diperbarui)
 
 import pygame
-from config import BIOME_COLORS, ANIMAL_SPECIES
+from config import BIOME_COLORS
 
-# Fungsi ini tetap sama
 def draw_world(screen, world_data, camera):
     """Menggambar bagian dunia yang terlihat oleh kamera."""
     start_col = int(camera.x)
@@ -24,31 +23,8 @@ def draw_world(screen, world_data, camera):
                 rect = pygame.Rect(screen_x, screen_y, camera.tile_size, camera.tile_size)
                 pygame.draw.rect(screen, color, rect)
 
-def draw_animals(screen, animals, camera, font):
-    """Menggambar hewan yang terlihat oleh kamera."""
-    # Hanya render jika tile cukup besar
-    if camera.tile_size < 5:
-        return
-
-    for animal in animals:
-        # Cek apakah hewan berada dalam pandangan kamera
-        if camera.x <= animal.x < camera.x + camera.get_visible_tiles_x() and \
-           camera.y <= animal.y < camera.y + camera.get_visible_tiles_y():
-            
-            screen_x = (animal.x - camera.x) * camera.tile_size
-            screen_y = (animal.y - camera.y) * camera.tile_size
-            
-            # Ambil warna dan simbol dari konfigurasi
-            species_info = ANIMAL_SPECIES[animal.species]
-            color = species_info["color"]
-            
-            # Render simbol hewan
-            symbol_surface = font.render(animal.symbol, True, color)
-            # Pusatkan simbol di tengah tile
-            text_rect = symbol_surface.get_rect(center=(screen_x + camera.tile_size / 2, screen_y + camera.tile_size / 2))
-            
-            screen.blit(symbol_surface, text_rect)
-
+# --- FUNGSI draw_animals DIHAPUS DARI SINI ---
+# Logika penggambaran hewan telah dipindahkan ke metode Animal.draw()
 
 def draw_ui(screen, camera, font):
     """Menggambar informasi UI seperti koordinat dan zoom."""

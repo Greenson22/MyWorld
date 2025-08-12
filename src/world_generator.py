@@ -1,4 +1,4 @@
-# world_generator.py (Versi Diperbarui untuk Perintah)
+# world_generator.py (Versi Diperbaiki)
 
 import noise
 import numpy as np
@@ -33,22 +33,23 @@ def generate_world():
     
     return world_data
 
-# --- FUNGSI BARU UNTUK SPAWN BERDASARKAN KOORDINAT ---
+# --- FUNGSI DIPERBARUI ---
 def spawn_animal_at(world_data, animals_list, species, x, y):
     """
     Memunculkan satu hewan di koordinat tertentu jika valid.
     Mengembalikan pesan status.
     """
-    # Cek batas dunia
     if not (0 <= x < WORLD_WIDTH and 0 <= y < WORLD_HEIGHT):
         return f"Error: Koordinat ({x},{y}) di luar batas dunia."
 
-    # Cek apakah tile adalah daratan
-    if world_data[x][y] not in [3, 4]: # 3: FOREST, 4: GRASSLAND
+    if world_data[x][y] not in [3, 4]: 
         return f"Error: Tidak bisa spawn di air. Koordinat ({x},{y}) bukan daratan."
 
-    species_info = ANIMAL_SPECIES[species]
-    animal = Animal(x, y, species, species_info["symbol"])
+    # --- BARIS YANG DIPERBAIKI ---
+    # Hapus argumen terakhir (symbol) karena sudah tidak digunakan di kelas Animal
+    animal = Animal(x, y, species)
+    # -----------------------------
+    
     animals_list.append(animal)
     
     return f"Berhasil spawn {species} di ({x},{y})."
