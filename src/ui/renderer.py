@@ -1,4 +1,4 @@
-# renderer.py (Versi Diperbarui)
+# src/ui/renderer.py (Versi Diperbarui)
 
 import pygame
 from config.world_config import BIOME_COLORS
@@ -20,7 +20,9 @@ def draw_world(screen, world_data, camera):
                 biome_type = world_data[x][y]
                 color = BIOME_COLORS.get(biome_type, (0, 0, 0))
                 
-                rect = pygame.Rect(screen_x, screen_y, camera.tile_size, camera.tile_size)
+                # --- PERBAIKAN: Gunakan int() untuk posisi dan tambahkan 1 pada ukuran ---
+                # Ini akan membuat tile sedikit tumpang tindih untuk menutupi celah.
+                rect = pygame.Rect(int(screen_x), int(screen_y), camera.tile_size + 1, camera.tile_size + 1)
                 pygame.draw.rect(screen, color, rect)
 
 # --- FUNGSI draw_animals DIHAPUS DARI SINI ---
