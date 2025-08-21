@@ -1,4 +1,4 @@
-# src/animal.py (Versi Diperbarui tanpa Energi)
+# src/animal.py (Versi Diperbarui dengan Jangkauan Penglihatan)
 
 import random
 import pygame
@@ -8,7 +8,6 @@ from config.animal_config import ANIMAL_SPECIES
 
 class Animal:
     def __init__(self, x, y, species):
-        # ... (inisialisasi lain tidak berubah) ...
         self.x, self.y, self.species = x, y, species
         species_config = ANIMAL_SPECIES[self.species]
 
@@ -16,23 +15,21 @@ class Animal:
         self.colors, self.outline_color = selected_palette["colors"], selected_palette["outline_color"]
         self.speed = species_config.get("speed", 0.04)
         self.wander_chance = species_config.get("wander_chance", 0.01)
-        
+
         self.max_health = species_config.get("health", 100)
         self.health = self.max_health
-        
+
         self.detection_radius = species_config.get("detection_radius", 5)
         self.attack_power = species_config.get("attack_power", 0)
         self.predators = species_config.get("predators", [])
         self.prey_list = species_config.get("prey", [])
         self.attack_cooldown_max = species_config.get("attack_cooldown", 60)
-        
-        # --- DIHAPUS: Semua atribut stamina dan kelelahan ---
 
         self.is_alive = True
         self.state = 'wandering'
         self.target_animal = None
         self.action_cooldown = 0
-        
+
         self.is_hit, self.hit_flash_timer, self.hit_flash_duration = False, 0, 20
         self.knockback_strength = 0.8
 
@@ -43,7 +40,6 @@ class Animal:
         self.current_frame, self.animation_speed, self.animation_timer = 0, 15, 0
 
     def take_damage(self, amount, attacker):
-        # ... (kode tidak berubah)
         if not self.is_alive: return
         self.health -= amount
         self.is_hit, self.hit_flash_timer, self.is_moving = True, self.hit_flash_duration, False
@@ -52,7 +48,6 @@ class Animal:
             self.health, self.is_alive = 0, False
 
     def apply_knockback(self, attacker):
-        # ... (kode tidak berubah)
         dx, dy = self.pixel_x - attacker.pixel_x, self.pixel_y - attacker.pixel_y
         dist = math.sqrt(dx**2 + dy**2)
         if dist > 0:
@@ -69,17 +64,13 @@ class Animal:
             self.hit_flash_timer -= 1
             if self.hit_flash_timer <= 0: self.is_hit = False
             return
-        
+
         if self.action_cooldown > 0: self.action_cooldown -= 1
 
-        # --- DIHAPUS: Panggilan ke self.manage_stamina() ---
         self.run_state_logic(world_data, all_animals)
         self.move_and_animate()
 
-    # --- DIHAPUS: Seluruh metode manage_stamina() ---
-
     def run_state_logic(self, world_data, all_animals):
-        # --- DIHAPUS: Logika untuk state 'resting' ---
         self.scan_for_animals(all_animals)
 
         if self.state == 'hunting':
@@ -92,9 +83,8 @@ class Animal:
                     self.action_cooldown, self.is_moving = self.attack_cooldown_max, False
             else:
                 self.state = 'wandering'
-        
+
         elif self.state == 'fleeing':
-            # ... (kode tidak berubah)
             if self.target_animal and self.target_animal.is_alive:
                 predator = self.target_animal
                 flee_dx, flee_dy = self.x - predator.x, self.y - predator.y
@@ -113,12 +103,10 @@ class Animal:
                 self.find_new_wander_target(world_data)
 
     def scan_for_animals(self, all_animals):
-        # --- DIHAPUS: Pengecekan self.is_exhausted ---
-        
         if self.target_animal and (not self.target_animal.is_alive or \
             math.sqrt((self.pixel_x - self.target_animal.pixel_x)**2 + (self.pixel_y - self.target_animal.pixel_y)**2) > self.detection_radius):
             self.target_animal, self.state = None, 'wandering'
-        
+
         if self.state == 'wandering':
             for other in all_animals:
                 if other is self or not other.is_alive: continue
@@ -130,7 +118,6 @@ class Animal:
                         self.state = 'hunting'; self.target_animal = other; return
 
     def find_new_wander_target(self, world_data):
-        # ... (kode tidak berubah)
         move_x, move_y = random.randint(-1, 1), random.randint(-1, 1)
         if move_x == 0 and move_y == 0: return
         new_target_x, new_target_y = self.x + move_x, self.y + move_y
@@ -140,7 +127,6 @@ class Animal:
             self.is_moving = True
 
     def move_and_animate(self):
-        # ... (kode tidak berubah)
         if not self.is_moving:
             self.current_frame = 0; return
 
@@ -171,16 +157,15 @@ class Animal:
             "health": self.health,
             "max_health": self.max_health,
             "state": self.state
-            # --- DIHAPUS: Info stamina ---
         }
 
     def get_screen_rect(self, camera):
-        # ... (kode tidak berubah)
+        """Mendapatkan persegi pembatas (bounding box) sprite di layar."""
         sprite_list = ANIMAL_SPECIES[self.species].get("sprites")
         if not sprite_list: return None
 
         original_sprite_grid = sprite_list[self.current_frame]
-        
+
         sprite_height, sprite_width = len(original_sprite_grid), len(original_sprite_grid[0])
         pixel_size = camera.tile_size / max(sprite_width, sprite_height, 5)
 
@@ -192,36 +177,44 @@ class Animal:
 
         return pygame.Rect(start_x, start_y, sprite_render_width, sprite_render_height)
 
-
     def draw_indicators(self, screen, camera, start_x, start_y, sprite_width):
-        """Menggambar bar health di atas hewan."""
-        BAR_HEIGHT = 4
-        BAR_PADDING = 2
-        
+        """Menggambar bar health dan lingkaran jangkauan penglihatan (garis luar)."""
+        # --- Bagian 1: Health Bar ---
+        BAR_HEIGHT, BAR_PADDING = 4, 2
         health_bar_y = start_y - BAR_HEIGHT - BAR_PADDING
-        
         health_ratio = self.health / self.max_health
         health_bar_width = int(health_ratio * sprite_width)
         pygame.draw.rect(screen, (50, 50, 50), (start_x, health_bar_y, sprite_width, BAR_HEIGHT))
         pygame.draw.rect(screen, (0, 255, 0), (start_x, health_bar_y, health_bar_width, BAR_HEIGHT))
 
-        # --- DIHAPUS: Gambar stamina bar ---
+        # --- Bagian 2: Lingkaran Jangkauan Penglihatan (GARIS LUAR) ---
+        if self.state == 'hunting':
+            circle_color = (255, 0, 0)
+        elif self.state == 'fleeing':
+            circle_color = (0, 0, 255)
+        else:
+            circle_color = (255, 255, 255)
+
+        radius_in_pixels = self.detection_radius * camera.tile_size
+        center_x = (self.pixel_x - camera.x) * camera.tile_size + camera.tile_size / 2
+        center_y = (self.pixel_y - camera.y) * camera.tile_size + camera.tile_size / 2
+
+        pygame.draw.circle(screen, circle_color, (int(center_x), int(center_y)), int(radius_in_pixels), 1)
 
     def draw(self, screen, camera, show_indicators=False):
-        # ... (kode tidak berubah)
         if camera.tile_size < 8 or not (camera.x <= self.pixel_x < camera.x + camera.get_visible_tiles_x() and \
             camera.y <= self.pixel_y < camera.y + camera.get_visible_tiles_y()):
             return
 
         sprite_list = ANIMAL_SPECIES[self.species].get("sprites")
         if not sprite_list: return
-            
+
         original_sprite_grid = sprite_list[self.current_frame]
         sprite_grid = [row[::-1] for row in original_sprite_grid] if self.direction == 'right' else original_sprite_grid
-        
+
         sprite_height, sprite_width = len(sprite_grid), len(sprite_grid[0])
         pixel_size = camera.tile_size / max(sprite_width, sprite_height, 5)
-        
+
         sprite_render_width = sprite_width * pixel_size
         start_x = (self.pixel_x - camera.x) * camera.tile_size + (camera.tile_size - sprite_render_width) / 2
         start_y = (self.pixel_y - camera.y) * camera.tile_size + (camera.tile_size - sprite_height * pixel_size) / 2
@@ -230,7 +223,7 @@ class Animal:
             self.draw_indicators(screen, camera, start_x, start_y, sprite_render_width)
 
         is_flashing_red = self.is_hit and self.hit_flash_timer % 8 < 4
-        
+
         for row_idx, row in enumerate(sprite_grid):
             for col_idx, pixel_value in enumerate(row):
                 if pixel_value > 0:
