@@ -77,6 +77,7 @@ class SpriteEditor:
 
             if event.key == pygame.K_s: self.save_current_animal_sprite()
 
+       # Menggambar dengan klik kiri atau kanan
         if event.type == pygame.MOUSEBUTTONDOWN:
             x, y = event.pos
             if x < GRID_WIDTH * CELL_SIZE and y < GRID_HEIGHT * CELL_SIZE:
@@ -88,11 +89,24 @@ class SpriteEditor:
                 if get_palette_rect(i).collidepoint(event.pos) and event.button == 1:
                     self.selected_color_index = i + 1
                     current_time = pygame.time.get_ticks()
-                    if current_time - self.last_click_time < 300:
+                    if current_time - self.last_click_time < 300: # Deteksi double-click
                         self.editing_color_index = i
                         picker_pos = get_palette_rect(i).topright
                         self.color_picker = ColorPicker(picker_pos[0] + 5, picker_pos[1], self.current_palette[i])
                     self.last_click_time = current_time
+
+        # Menggambar dengan menyeret mouse (drag)
+        if event.type == pygame.MOUSEMOTION:
+            # event.buttons[0] bernilai True jika tombol kiri mouse ditekan
+            # event.buttons[2] bernilai True jika tombol kanan mouse ditekan
+            if event.buttons[0] or event.buttons[2]:
+                x, y = event.pos
+                if x < GRID_WIDTH * CELL_SIZE and y < GRID_HEIGHT * CELL_SIZE:
+                    grid_x, grid_y = x // CELL_SIZE, y // CELL_SIZE
+                    if event.buttons[0]: # Menggambar dengan drag kiri
+                        self.grid_data[grid_y][grid_x] = self.selected_color_index
+                    elif event.buttons[2]: # Menghapus dengan drag kanan
+                        self.grid_data[grid_y][grid_x] = 0
 
     def draw(self):
         self.screen.fill(BLACK)
