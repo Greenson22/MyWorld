@@ -1,6 +1,6 @@
 # src/terminal/command_handler.py
 
-from world_generator import spawn_animal_at, find_random_spawnable_location
+from world import spawn_animal_at, find_random_spawnable_location
 from config.animal_config import ANIMAL_SPECIES
 import pygame
 

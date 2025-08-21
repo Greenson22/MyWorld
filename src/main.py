@@ -2,7 +2,7 @@
 
 import pygame
 from config.game_config import SCREEN_WIDTH, SCREEN_HEIGHT, CAMERA_SPEED, WORLD_WIDTH, WORLD_HEIGHT
-from world_generator import generate_world
+from world import generate_world
 from renderer import draw_world, draw_ui
 from camera import Camera
 from terminal import Terminal
