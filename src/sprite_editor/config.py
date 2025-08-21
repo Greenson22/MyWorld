@@ -1,0 +1,16 @@
+# src/sprite_editor/config.py
+
+# --- Konfigurasi ---
+CELL_SIZE = 20
+GRID_WIDTH, GRID_HEIGHT = 12, 12
+SCREEN_WIDTH = GRID_WIDTH * CELL_SIZE + 250
+SCREEN_HEIGHT = GRID_HEIGHT * CELL_SIZE + 150
+FONT_SIZE = 20
+
+# --- Warna ---
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+LIGHT_GREY = (200, 200, 200)
+GREY = (100, 100, 100)
+DARK_GREY = (50, 50, 50)
+YELLOW = (255, 255, 0)
