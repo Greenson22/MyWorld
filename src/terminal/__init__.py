@@ -2,7 +2,7 @@
 
 from config import ANIMAL_SPECIES
 from .command_handler import process_command
-from .input_handler import handle_event
+from .input_handler_terminal import handle_event
 from .ui import draw_terminal
 
 class Terminal:
