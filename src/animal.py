@@ -8,7 +8,7 @@ from config.animal_config import ANIMAL_SPECIES
 
 class Animal:
     def __init__(self, x, y, species):
-        # ... (inisialisasi lain tidak berubah) ...
+        # ... (kode __init__ tidak berubah) ...
         self.x, self.y, self.species = x, y, species
         species_config = ANIMAL_SPECIES[self.species]
 
@@ -17,10 +17,8 @@ class Animal:
         self.speed = species_config.get("speed", 0.04)
         self.wander_chance = species_config.get("wander_chance", 0.01)
         
-        # --- BARU: Simpan max_health untuk perhitungan bar ---
         self.max_health = species_config.get("health", 100)
         self.health = self.max_health
-        # ----------------------------------------------------
         
         self.detection_radius = species_config.get("detection_radius", 5)
         self.attack_power = species_config.get("attack_power", 0)
@@ -47,7 +45,7 @@ class Animal:
         self.direction = 'right'
         self.current_frame, self.animation_speed, self.animation_timer = 0, 15, 0
 
-    # ... (metode take_damage, apply_knockback, update, manage_stamina, run_state_logic, scan_for_animals, find_new_wander_target, move_and_animate tidak berubah) ...
+    # ... (metode take_damage hingga move_and_animate tidak berubah) ...
     def take_damage(self, amount, attacker):
         if not self.is_alive: return
         self.health -= amount
@@ -182,32 +180,59 @@ class Animal:
             else:
                 self.pixel_x += (dx / distance) * self.speed
                 self.pixel_y += (dy / distance) * self.speed
+    
+    # --- BARU: Metode untuk mendapatkan info hewan ---
+    def get_info(self):
+        """Mengembalikan dictionary berisi informasi status hewan."""
+        return {
+            "species": self.species,
+            "health": self.health,
+            "max_health": self.max_health,
+            "stamina": self.stamina,
+            "max_stamina": self.max_stamina,
+            "state": self.state
+        }
+
+    # --- BARU: Metode untuk mendapatkan bounding box di layar ---
+    def get_screen_rect(self, camera):
+        """Mendapatkan persegi pembatas (bounding box) sprite di layar."""
+        sprite_list = ANIMAL_SPECIES[self.species].get("sprites")
+        if not sprite_list: return None
+
+        original_sprite_grid = sprite_list[self.current_frame]
+        
+        sprite_height, sprite_width = len(original_sprite_grid), len(original_sprite_grid[0])
+        pixel_size = camera.tile_size / max(sprite_width, sprite_height, 5)
+
+        sprite_render_width = sprite_width * pixel_size
+        sprite_render_height = sprite_height * pixel_size
+
+        start_x = (self.pixel_x - camera.x) * camera.tile_size + (camera.tile_size - sprite_render_width) / 2
+        start_y = (self.pixel_y - camera.y) * camera.tile_size + (camera.tile_size - sprite_render_height) / 2
+
+        return pygame.Rect(start_x, start_y, sprite_render_width, sprite_render_height)
 
     def draw_indicators(self, screen, camera, start_x, start_y, sprite_width):
-        """Menggambar bar health dan stamina di atas hewan."""
+        # ... (kode draw_indicators tidak berubah) ...
         BAR_HEIGHT = 4
         BAR_PADDING = 2
         
-        # Posisi Health Bar
         health_bar_y = start_y - BAR_HEIGHT - BAR_PADDING
         
-        # Health Bar
         health_ratio = self.health / self.max_health
         health_bar_width = int(health_ratio * sprite_width)
         pygame.draw.rect(screen, (50, 50, 50), (start_x, health_bar_y, sprite_width, BAR_HEIGHT))
         pygame.draw.rect(screen, (0, 255, 0), (start_x, health_bar_y, health_bar_width, BAR_HEIGHT))
 
-        # Posisi Stamina Bar
         stamina_bar_y = health_bar_y - BAR_HEIGHT - BAR_PADDING
 
-        # Stamina Bar
         stamina_ratio = self.stamina / self.max_stamina
         stamina_bar_width = int(stamina_ratio * sprite_width)
         pygame.draw.rect(screen, (50, 50, 50), (start_x, stamina_bar_y, sprite_width, BAR_HEIGHT))
         pygame.draw.rect(screen, (255, 255, 0), (start_x, stamina_bar_y, stamina_bar_width, BAR_HEIGHT))
 
-
     def draw(self, screen, camera, show_indicators=False):
+        # ... (kode draw tidak berubah) ...
         if camera.tile_size < 8 or not (camera.x <= self.pixel_x < camera.x + camera.get_visible_tiles_x() and \
             camera.y <= self.pixel_y < camera.y + camera.get_visible_tiles_y()):
             return
@@ -221,15 +246,12 @@ class Animal:
         sprite_height, sprite_width = len(sprite_grid), len(sprite_grid[0])
         pixel_size = camera.tile_size / max(sprite_width, sprite_height, 5)
         
-        # Posisi sprite di layar
         sprite_render_width = sprite_width * pixel_size
         start_x = (self.pixel_x - camera.x) * camera.tile_size + (camera.tile_size - sprite_render_width) / 2
         start_y = (self.pixel_y - camera.y) * camera.tile_size + (camera.tile_size - sprite_height * pixel_size) / 2
 
-        # --- BARU: Panggil fungsi untuk menggambar indikator jika aktif ---
         if show_indicators:
             self.draw_indicators(screen, camera, start_x, start_y, sprite_render_width)
-        # -----------------------------------------------------------------
 
         is_flashing_red = self.is_hit and self.hit_flash_timer % 8 < 4
         

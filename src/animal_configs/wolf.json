@@ -22,5 +22,5 @@
   "predators": [],
   "prey": ["DEER"],
   "max_stamina": 120,
-  "stamina_recovery_rate": 0.3
+  "stamina_recovery_rate": 1
 }
