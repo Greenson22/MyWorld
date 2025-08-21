@@ -1,5 +1,3 @@
-# src/sprite_editor/__init__.py
-
 import pygame
 from .config import SCREEN_WIDTH, SCREEN_HEIGHT, FONT_SIZE, BLACK
 from .state import EditorState
@@ -32,7 +30,8 @@ class SpriteEditor:
 
     def draw(self):
         self.screen.fill(BLACK)
-        draw_grid(self.screen, self.state.grid_data, self.state.current_palette)
+        # Teruskan background_color ke draw_grid
+        draw_grid(self.screen, self.state.grid_data, self.state.current_palette, self.state.background_color)
 
         if self.state.selection_start and self.state.selection_end:
             draw_selection_rect(self.screen, self.state.selection_start, self.state.selection_end)

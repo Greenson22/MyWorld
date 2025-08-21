@@ -3,16 +3,25 @@
 import pygame
 from .config import *
 
-def draw_grid(screen, grid_data, palette):
+def draw_grid(screen, grid_data, palette, background_color): # <-- Tambahkan argumen background_color
     """Menggambar grid sprite ke layar."""
+    # --- PERUBAHAN: Latar belakang grid sekarang dinamis ---
+    grid_surface = pygame.Surface((GRID_WIDTH * CELL_SIZE, GRID_HEIGHT * CELL_SIZE))
+    grid_surface.fill(background_color)
+
     for y, row in enumerate(grid_data):
         for x, cell_value in enumerate(row):
             rect = pygame.Rect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
             color = WHITE
             if cell_value > 0 and cell_value <= len(palette):
                 color = palette[cell_value - 1]
-            pygame.draw.rect(screen, color, rect)
-            pygame.draw.rect(screen, LIGHT_GREY, rect, 1)
+            
+            # Gambar piksel di atas grid_surface
+            pygame.draw.rect(grid_surface, color, rect)
+            pygame.draw.rect(grid_surface, LIGHT_GREY, rect, 1)
+
+    screen.blit(grid_surface, (0, 0))
+
 
 def draw_selection_rect(screen, start_pos, end_pos):
     """Menggambar persegi semi-transparan untuk menunjukkan area seleksi."""
@@ -30,9 +39,7 @@ def draw_selection_rect(screen, start_pos, end_pos):
     
     screen.blit(selection_surface, (x1, y1))
 
-# --- PERUBAHAN DI SINI ---
 def draw_ui_panel(screen, state, font):
-# --- AKHIR PERUBAHAN ---
     """Menggambar panel UI di sisi kanan editor."""
     ui_panel = pygame.Rect(GRID_WIDTH * CELL_SIZE, 0, 250, SCREEN_HEIGHT)
     pygame.draw.rect(screen, GREY, ui_panel)
@@ -42,7 +49,6 @@ def draw_ui_panel(screen, state, font):
     
     texts = [f"Hewan: {animal_name}", f"Animasi: {sprite_type}"]
     for i, text in enumerate(texts):
-        # Gunakan 'font' yang diterima sebagai argumen
         screen.blit(font.render(text, True, WHITE), (GRID_WIDTH * CELL_SIZE + 10, 20 + i * 30))
 
     screen.blit(font.render("Palet (klik 2x u/ edit):", True, WHITE), (GRID_WIDTH * CELL_SIZE + 10, 75))
@@ -51,10 +57,18 @@ def draw_ui_panel(screen, state, font):
         pygame.draw.rect(screen, color, palette_rect)
         if (i + 1) == state.selected_color_index:
             pygame.draw.rect(screen, YELLOW, palette_rect, 2)
+
+    # --- UI BARU UNTUK BACKGROUND ---
+    screen.blit(font.render("Background (B):", True, WHITE), (GRID_WIDTH * CELL_SIZE + 10, 100 + len(state.current_palette) * 35))
+    bg_rect = get_background_rect()
+    pygame.draw.rect(screen, state.background_color, bg_rect)
+    if state.is_editing_background:
+        pygame.draw.rect(screen, BLUE, bg_rect, 2)
     
     help_texts = [
         "Panah: Ganti Hewan/Animasi", 
-        "Klik Kiri/Kanan: Gambar/Hapus", 
+        "Klik Kiri/Kanan: Gambar/Hapus",
+        "B: Ganti Background",
         "S: Simpan", 
         "Ctrl+Drag: Pilih", 
         "Ctrl+C/V: Salin/Tempel",
@@ -67,3 +81,9 @@ def draw_ui_panel(screen, state, font):
 def get_palette_rect(index):
     """Mendapatkan persegi untuk warna palet berdasarkan indeksnya."""
     return pygame.Rect(GRID_WIDTH * CELL_SIZE + 10, 100 + index * 35, 25, 25)
+
+def get_background_rect():
+    """Mendapatkan persegi untuk tombol warna background."""
+    # Ditempatkan setelah palet terakhir
+    # Anda mungkin perlu menyesuaikan posisi Y jika palet sangat banyak
+    return pygame.Rect(GRID_WIDTH * CELL_SIZE + 10, 125 + 8 * 35, 25, 25)

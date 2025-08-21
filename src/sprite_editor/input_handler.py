@@ -1,9 +1,7 @@
-# src/sprite_editor/input_handler.py
-
 import pygame
 from .config import GRID_WIDTH, GRID_HEIGHT, CELL_SIZE
 from .color_picker import ColorPicker
-from .ui import get_palette_rect
+from .ui import get_palette_rect, get_background_rect # Diperbarui
 from . import file_handler, clipboard_handler
 
 class InputHandler:
@@ -23,24 +21,26 @@ class InputHandler:
                 self.handle_main_editor_events(event)
         return True
 
-    # --- PERUBAHAN DI SINI ---
     def handle_color_picker_events(self, event):
         """Menangani input saat color picker aktif."""
         result = self.state.color_picker.handle_event(event)
         
         if result == 'ok':
-            # Jika OK, simpan warna dan tutup picker
-            self.state.current_palette[self.state.editing_color_index] = self.state.color_picker.color
+            # Cek apakah sedang mengedit background atau palet
+            if self.state.is_editing_background:
+                self.state.background_color = self.state.color_picker.color
+            else:
+                self.state.current_palette[self.state.editing_color_index] = self.state.color_picker.color
+            
             self.state.color_picker = None
             self.state.editing_color_index = -1
+            self.state.is_editing_background = False # Reset status
         elif result == 'cancel':
-            # Jika Batal, tutup picker tanpa menyimpan
             self.state.color_picker = None
             self.state.editing_color_index = -1
-    # --- AKHIR PERUBAHAN ---
+            self.state.is_editing_background = False # Reset status
 
     def handle_main_editor_events(self, event):
-        # ... (Sisa fungsi tidak berubah)
         keys = pygame.key.get_pressed()
         ctrl_pressed = keys[pygame.K_LCTRL] or keys[pygame.K_RCTRL]
         shift_pressed = keys[pygame.K_LSHIFT] or keys[pygame.K_RSHIFT]
@@ -57,7 +57,6 @@ class InputHandler:
         if event.type == pygame.MOUSEMOTION:
             self.handle_mouse_motion(event, ctrl_pressed)
 
-    # ... (Sisa file tidak berubah)
     def handle_key_down(self, event, ctrl, shift):
         """Menangani event tombol keyboard ditekan."""
         if ctrl:
@@ -70,6 +69,10 @@ class InputHandler:
             if event.key == pygame.K_y:
                 self.state.grid_data = self.history.redo(self.state.grid_data)
         else:
+            if event.key == pygame.K_b: # Tombol B untuk background
+                self.state.is_editing_background = True
+                pos = get_background_rect().topright
+                self.state.color_picker = ColorPicker(pos[0] + 5, pos[1], self.state.background_color)
             if event.key in {pygame.K_LEFT, pygame.K_RIGHT}:
                 self.state.current_animal_index = (self.state.current_animal_index + (1 if event.key == pygame.K_RIGHT else -1)) % len(self.state.animal_list)
                 file_handler.load_sprite(self.state, self.history)
@@ -96,15 +99,22 @@ class InputHandler:
             elif in_grid:
                 self.state.grid_data[grid_y][grid_x] = self.state.selected_color_index
                 made_change = True
-            else: # Cek palet
+            else: # Cek UI
+                # Cek palet
                 for i, _ in enumerate(self.state.current_palette):
                     if get_palette_rect(i).collidepoint(event.pos):
                         self.state.selected_color_index = i + 1
-                        if pygame.time.get_ticks() - self.state.last_click_time < 300:
+                        if pygame.time.get_ticks() - self.state.last_click_time < 300: # Double click
                             self.state.editing_color_index = i
                             pos = get_palette_rect(i).topright
                             self.state.color_picker = ColorPicker(pos[0] + 5, pos[1], self.state.current_palette[i])
                         self.state.last_click_time = pygame.time.get_ticks()
+
+                # Cek tombol background
+                if get_background_rect().collidepoint(event.pos):
+                    self.state.is_editing_background = True
+                    pos = get_background_rect().topright
+                    self.state.color_picker = ColorPicker(pos[0] + 5, pos[1], self.state.background_color)
 
         elif event.button == 3 and in_grid: # Klik Kanan
             self.state.grid_data[grid_y][grid_x] = 0

@@ -20,6 +20,10 @@ class EditorState:
         self.color_picker = None
         self.editing_color_index = -1
 
+        # --- STATE BARU ---
+        self.background_color = (50, 50, 50) # Warna awal Dark Grey
+        self.is_editing_background = False
+
         # State untuk seleksi dan clipboard
         self.selection_start = None
         self.selection_end = None
