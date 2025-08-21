@@ -15,7 +15,7 @@ class InputHandler:
         """Memproses semua event Pygame dan mengarahkan ke handler yang sesuai."""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                return False # Sinyal untuk keluar dari loop utama
+                return False
 
             if self.state.color_picker:
                 self.handle_color_picker_events(event)
@@ -23,15 +23,24 @@ class InputHandler:
                 self.handle_main_editor_events(event)
         return True
 
+    # --- PERUBAHAN DI SINI ---
     def handle_color_picker_events(self, event):
         """Menangani input saat color picker aktif."""
-        if self.state.color_picker.handle_event(event):
+        result = self.state.color_picker.handle_event(event)
+        
+        if result == 'ok':
+            # Jika OK, simpan warna dan tutup picker
             self.state.current_palette[self.state.editing_color_index] = self.state.color_picker.color
             self.state.color_picker = None
             self.state.editing_color_index = -1
+        elif result == 'cancel':
+            # Jika Batal, tutup picker tanpa menyimpan
+            self.state.color_picker = None
+            self.state.editing_color_index = -1
+    # --- AKHIR PERUBAHAN ---
 
     def handle_main_editor_events(self, event):
-        """Menangani input untuk editor utama."""
+        # ... (Sisa fungsi tidak berubah)
         keys = pygame.key.get_pressed()
         ctrl_pressed = keys[pygame.K_LCTRL] or keys[pygame.K_RCTRL]
         shift_pressed = keys[pygame.K_LSHIFT] or keys[pygame.K_RSHIFT]
@@ -48,6 +57,7 @@ class InputHandler:
         if event.type == pygame.MOUSEMOTION:
             self.handle_mouse_motion(event, ctrl_pressed)
 
+    # ... (Sisa file tidak berubah)
     def handle_key_down(self, event, ctrl, shift):
         """Menangani event tombol keyboard ditekan."""
         if ctrl:

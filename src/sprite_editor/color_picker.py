@@ -10,16 +10,29 @@ class ColorPicker:
         self.color = list(initial_color)
         self.sliders = []
         self.active_slider = None
-        self.ok_button_rect = pygame.Rect(self.rect.x + 70, self.rect.y + 125, 60, 25)
+        
+        # --- PERUBAHAN: Posisi Tombol OK & Tombol Batal Baru ---
+        self.ok_button_rect = pygame.Rect(self.rect.x + 40, self.rect.y + 125, 60, 25)
+        self.cancel_button_rect = pygame.Rect(self.rect.x + 110, self.rect.y + 125, 60, 25)
+        # --- AKHIR PERUBAHAN ---
 
         for i in range(3):
             slider_rect = pygame.Rect(self.rect.x + 10, self.rect.y + 40 + i * 25, 150, 15)
             self.sliders.append(slider_rect)
 
     def handle_event(self, event):
+        # --- PERUBAHAN: Mengembalikan status ('ok', 'cancel', atau None) ---
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                return 'cancel' # Keluar dengan tombol Escape
+
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.ok_button_rect.collidepoint(event.pos):
-                return True
+                return 'ok' # Konfirmasi warna
+            if self.cancel_button_rect.collidepoint(event.pos):
+                return 'cancel' # Batalkan
+            if not self.rect.collidepoint(event.pos):
+                return 'cancel' # Batalkan jika klik di luar area
 
             self.active_slider = None
             for i, slider_rect in enumerate(self.sliders):
@@ -34,7 +47,8 @@ class ColorPicker:
         if event.type == pygame.MOUSEMOTION and self.active_slider is not None:
             self.update_color(event.pos)
         
-        return False
+        return None # Tidak ada aksi
+        # --- AKHIR PERUBAHAN ---
 
     def update_color(self, mouse_pos):
         slider_rect = self.sliders[self.active_slider]
@@ -63,6 +77,13 @@ class ColorPicker:
             label_surf = self.font.render(labels[i], True, WHITE)
             screen.blit(label_surf, (slider_rect.right + 10, slider_rect.y))
         
+        # Gambar Tombol OK
         pygame.draw.rect(screen, GREY, self.ok_button_rect)
         ok_text = self.font.render("OK", True, WHITE)
         screen.blit(ok_text, (self.ok_button_rect.centerx - 10, self.ok_button_rect.centery - 8))
+
+        # --- PERUBAHAN: Gambar Tombol Batal ---
+        pygame.draw.rect(screen, GREY, self.cancel_button_rect)
+        cancel_text = self.font.render("Batal", True, WHITE)
+        screen.blit(cancel_text, (self.cancel_button_rect.centerx - 20, self.cancel_button_rect.centery - 8))
+        # --- AKHIR PERUBAHAN ---
