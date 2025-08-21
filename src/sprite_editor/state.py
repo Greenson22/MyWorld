@@ -13,14 +13,13 @@ class EditorState:
         self.current_sprite_type_index = 0
 
         self.grid_data = [[0] * GRID_WIDTH for _ in range(GRID_HEIGHT)]
-        self.current_palette = []
+        self.current_palette = [] # Akan berisi list warna [R, G, B, A]
         self.selected_color_index = 1
         self.last_click_time = 0
 
         self.color_picker = None
         self.editing_color_index = -1
 
-        # --- STATE BARU ---
         self.background_color = (50, 50, 50) # Warna awal Dark Grey
         self.is_editing_background = False
 

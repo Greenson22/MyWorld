@@ -4,35 +4,34 @@ import pygame
 from .config import DARK_GREY, WHITE, GREY, LIGHT_GREY
 
 class ColorPicker:
-    def __init__(self, x, y, initial_color=(255, 0, 0)):
-        self.rect = pygame.Rect(x, y, 200, 160)
+    def __init__(self, x, y, initial_color=(255, 0, 0, 255)):
+        self.rect = pygame.Rect(x, y, 200, 185) # Sedikit lebih tinggi untuk slider alpha
         self.font = pygame.font.Font(None, 22)
-        self.color = list(initial_color)
+
+        self.color = pygame.Color(*initial_color)
+        self.hsv = list(self.color.hsva) # Bekerja dengan HSVA
         self.sliders = []
         self.active_slider = None
-        
-        # --- PERUBAHAN: Posisi Tombol OK & Tombol Batal Baru ---
-        self.ok_button_rect = pygame.Rect(self.rect.x + 40, self.rect.y + 125, 60, 25)
-        self.cancel_button_rect = pygame.Rect(self.rect.x + 110, self.rect.y + 125, 60, 25)
-        # --- AKHIR PERUBAHAN ---
 
-        for i in range(3):
+        self.ok_button_rect = pygame.Rect(self.rect.x + 40, self.rect.y + 150, 60, 25)
+        self.cancel_button_rect = pygame.Rect(self.rect.x + 110, self.rect.y + 150, 60, 25)
+
+        for i in range(4): # 4 slider: H, S, V, A
             slider_rect = pygame.Rect(self.rect.x + 10, self.rect.y + 40 + i * 25, 150, 15)
             self.sliders.append(slider_rect)
 
     def handle_event(self, event):
-        # --- PERUBAHAN: Mengembalikan status ('ok', 'cancel', atau None) ---
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
-                return 'cancel' # Keluar dengan tombol Escape
+                return 'cancel'
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.ok_button_rect.collidepoint(event.pos):
-                return 'ok' # Konfirmasi warna
+                return 'ok'
             if self.cancel_button_rect.collidepoint(event.pos):
-                return 'cancel' # Batalkan
+                return 'cancel'
             if not self.rect.collidepoint(event.pos):
-                return 'cancel' # Batalkan jika klik di luar area
+                return 'cancel'
 
             self.active_slider = None
             for i, slider_rect in enumerate(self.sliders):
@@ -40,21 +39,29 @@ class ColorPicker:
                     self.active_slider = i
                     self.update_color(event.pos)
                     break
-        
+
         if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
             self.active_slider = None
-        
+
         if event.type == pygame.MOUSEMOTION and self.active_slider is not None:
             self.update_color(event.pos)
-        
-        return None # Tidak ada aksi
-        # --- AKHIR PERUBAHAN ---
+
+        return None
 
     def update_color(self, mouse_pos):
         slider_rect = self.sliders[self.active_slider]
         value = (mouse_pos[0] - slider_rect.x) / slider_rect.width
         value = max(0, min(1, value))
-        self.color[self.active_slider] = int(value * 255)
+
+        if self.active_slider == 0: # Hue (0-360)
+            self.hsv[0] = value * 360
+        elif self.active_slider < 3: # Saturation & Value (0-100)
+            self.hsv[self.active_slider] = value * 100
+        else: # Alpha (0-255)
+             self.hsv[3] = value * 100 # hsva's alpha is 0-100
+
+        self.color.hsva = self.hsv
+
 
     def draw(self, screen):
         pygame.draw.rect(screen, DARK_GREY, self.rect)
@@ -63,27 +70,30 @@ class ColorPicker:
         preview_rect = pygame.Rect(self.rect.x + 10, self.rect.y + 10, 50, 20)
         pygame.draw.rect(screen, self.color, preview_rect)
 
-        rgb_text = self.font.render(f"({self.color[0]}, {self.color[1]}, {self.color[2]})", True, WHITE)
+        # Menampilkan dalam format RGBA untuk familiaritas
+        rgb_text = self.font.render(f"({self.color.r}, {self.color.g}, {self.color.b}, {self.color.a})", True, WHITE)
         screen.blit(rgb_text, (self.rect.x + 70, self.rect.y + 12))
 
-        labels = ["R", "G", "B"]
+        labels = ["H", "S", "V", "A"]
+        max_values = [360, 100, 100, 100]
         for i, slider_rect in enumerate(self.sliders):
             pygame.draw.rect(screen, GREY, slider_rect)
             
-            handle_pos = slider_rect.x + int((self.color[i] / 255) * slider_rect.width)
+            # Mendapatkan nilai saat ini (0-1)
+            current_value_ratio = self.hsv[i] / max_values[i]
+            
+            handle_pos = slider_rect.x + int(current_value_ratio * slider_rect.width)
             handle_rect = pygame.Rect(handle_pos - 3, slider_rect.y - 2, 6, slider_rect.height + 4)
             pygame.draw.rect(screen, LIGHT_GREY, handle_rect)
-            
+
             label_surf = self.font.render(labels[i], True, WHITE)
             screen.blit(label_surf, (slider_rect.right + 10, slider_rect.y))
-        
-        # Gambar Tombol OK
+
+        # Tombol OK & Batal
         pygame.draw.rect(screen, GREY, self.ok_button_rect)
         ok_text = self.font.render("OK", True, WHITE)
         screen.blit(ok_text, (self.ok_button_rect.centerx - 10, self.ok_button_rect.centery - 8))
 
-        # --- PERUBAHAN: Gambar Tombol Batal ---
         pygame.draw.rect(screen, GREY, self.cancel_button_rect)
         cancel_text = self.font.render("Batal", True, WHITE)
         screen.blit(cancel_text, (self.cancel_button_rect.centerx - 20, self.cancel_button_rect.centery - 8))
-        # --- AKHIR PERUBAHAN ---

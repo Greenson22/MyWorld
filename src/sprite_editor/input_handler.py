@@ -28,10 +28,13 @@ class InputHandler:
         result = self.state.color_picker.handle_event(event)
         
         if result == 'ok':
+            # Ambil warna sebagai tuple RGBA
+            final_color = self.state.color_picker.color.r, self.state.color_picker.color.g, self.state.color_picker.color.b, self.state.color_picker.color.a
+
             if self.state.is_editing_background:
-                self.state.background_color = self.state.color_picker.color
+                self.state.background_color = final_color
             else:
-                self.state.current_palette[self.state.editing_color_index] = self.state.color_picker.color
+                self.state.current_palette[self.state.editing_color_index] = list(final_color)
             
             self.state.color_picker = None
             self.state.editing_color_index = -1
@@ -72,7 +75,6 @@ class InputHandler:
         else:
             if event.key == pygame.K_b:
                 self.state.is_editing_background = True
-                # --- PERBAIKAN: Teruskan 'self.state' ---
                 pos = get_background_rect(self.state).topright 
                 self.state.color_picker = ColorPicker(pos[0] + 5, pos[1], self.state.background_color)
             if event.key in {pygame.K_LEFT, pygame.K_RIGHT}:
@@ -111,7 +113,6 @@ class InputHandler:
                             self.state.color_picker = ColorPicker(pos[0] + 5, pos[1], self.state.current_palette[i])
                         self.state.last_click_time = pygame.time.get_ticks()
 
-                # --- PERBAIKAN: Teruskan 'self.state' ---
                 if get_background_rect(self.state).collidepoint(event.pos): 
                     self.state.is_editing_background = True
                     pos = get_background_rect(self.state).topright
