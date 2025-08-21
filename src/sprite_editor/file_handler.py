@@ -9,9 +9,7 @@ def load_sprite(state, history_handler):
     animal_name = state.animal_list[state.current_animal_index]
     sprite_key = state.sprite_keys[state.current_sprite_type_index]
     
-    # Ambil data dari ANIMAL_SPECIES yang sudah dimuat
     animal_data = ANIMAL_SPECIES.get(animal_name, {})
-    # Pastikan 'sprites' adalah list, bukan dict
     sprites_list = animal_data.get("sprites", [])
     
     if state.current_sprite_type_index < len(sprites_list):
@@ -21,31 +19,35 @@ def load_sprite(state, history_handler):
     if palettes:
         state.current_palette = [list(c) for c in palettes[0].get("colors", [])]
 
-    # Reset state seleksi dan histori
     state.selection_start = None
     state.selection_end = None
     history_handler.reset(state.grid_data)
     print(f"Loaded sprite: {animal_name} - {sprite_key}")
 
 def save_sprite(state):
-    """Menyimpan data sprite dan palet saat ini ke file JSON."""
+    """Menyimpan data sprite dan palet saat ini ke file JSON sprite."""
     animal_name = state.animal_list[state.current_animal_index]
     sprite_key = state.sprite_keys[state.current_sprite_type_index]
     
-    filepath = os.path.join("src/animal_configs", f"{animal_name.lower()}.json")
+    # --- PERBAIKAN: Path file sekarang menggunakan akhiran _sprite.json ---
+    filepath = os.path.join("src/animal_configs", f"{animal_name.lower()}_sprite.json")
 
     try:
-        # Baca data JSON yang ada
-        with open(filepath, 'r') as f:
-            data = json.load(f)
+        data = {}
+        # Jika file sudah ada, baca dulu datanya
+        if os.path.exists(filepath):
+            with open(filepath, 'r') as f:
+                data = json.load(f)
 
-        # 'sprites' dalam file JSON adalah dictionary, bukan list
-        if isinstance(data.get("sprites"), dict):
-            data["sprites"][sprite_key] = state.grid_data
-        
-        # Simpan palet
-        if data.get("palettes"):
-            data["palettes"][0]["colors"] = state.current_palette
+        # Pastikan struktur data ada sebelum disimpan
+        if "sprites" not in data or not isinstance(data.get("sprites"), dict):
+            data["sprites"] = {}
+        if "palettes" not in data or not data.get("palettes"):
+            data["palettes"] = [{"colors": [], "outline_color": [0, 0, 0]}]
+            
+        # Perbarui data sprite dan palet
+        data["sprites"][sprite_key] = state.grid_data
+        data["palettes"][0]["colors"] = state.current_palette
 
         # Tulis kembali ke file
         with open(filepath, 'w') as f:
