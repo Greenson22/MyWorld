@@ -1,3 +1,5 @@
+# src/sprite_editor/__init__.py
+
 import pygame
 from .config import SCREEN_WIDTH, SCREEN_HEIGHT, FONT_SIZE, BLACK
 from .state import EditorState
@@ -29,8 +31,9 @@ class SpriteEditor:
         pygame.quit()
 
     def draw(self):
-        self.screen.fill(BLACK)
-        # Teruskan background_color ke draw_grid
+        # --- PERBAIKAN: Tambahkan baris ini untuk membersihkan layar ---
+        self.screen.fill(BLACK) 
+        
         draw_grid(self.screen, self.state.grid_data, self.state.current_palette, self.state.background_color)
 
         if self.state.selection_start and self.state.selection_end:

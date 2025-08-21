@@ -1,7 +1,9 @@
+# src/sprite_editor/input_handler.py
+
 import pygame
 from .config import GRID_WIDTH, GRID_HEIGHT, CELL_SIZE
 from .color_picker import ColorPicker
-from .ui import get_palette_rect, get_background_rect # Diperbarui
+from .ui import get_palette_rect, get_background_rect
 from . import file_handler, clipboard_handler
 
 class InputHandler:
@@ -26,7 +28,6 @@ class InputHandler:
         result = self.state.color_picker.handle_event(event)
         
         if result == 'ok':
-            # Cek apakah sedang mengedit background atau palet
             if self.state.is_editing_background:
                 self.state.background_color = self.state.color_picker.color
             else:
@@ -34,11 +35,11 @@ class InputHandler:
             
             self.state.color_picker = None
             self.state.editing_color_index = -1
-            self.state.is_editing_background = False # Reset status
+            self.state.is_editing_background = False
         elif result == 'cancel':
             self.state.color_picker = None
             self.state.editing_color_index = -1
-            self.state.is_editing_background = False # Reset status
+            self.state.is_editing_background = False
 
     def handle_main_editor_events(self, event):
         keys = pygame.key.get_pressed()
@@ -69,9 +70,10 @@ class InputHandler:
             if event.key == pygame.K_y:
                 self.state.grid_data = self.history.redo(self.state.grid_data)
         else:
-            if event.key == pygame.K_b: # Tombol B untuk background
+            if event.key == pygame.K_b:
                 self.state.is_editing_background = True
-                pos = get_background_rect().topright
+                # --- PERBAIKAN: Teruskan 'self.state' ---
+                pos = get_background_rect(self.state).topright 
                 self.state.color_picker = ColorPicker(pos[0] + 5, pos[1], self.state.background_color)
             if event.key in {pygame.K_LEFT, pygame.K_RIGHT}:
                 self.state.current_animal_index = (self.state.current_animal_index + (1 if event.key == pygame.K_RIGHT else -1)) % len(self.state.animal_list)
@@ -100,20 +102,19 @@ class InputHandler:
                 self.state.grid_data[grid_y][grid_x] = self.state.selected_color_index
                 made_change = True
             else: # Cek UI
-                # Cek palet
                 for i, _ in enumerate(self.state.current_palette):
                     if get_palette_rect(i).collidepoint(event.pos):
                         self.state.selected_color_index = i + 1
-                        if pygame.time.get_ticks() - self.state.last_click_time < 300: # Double click
+                        if pygame.time.get_ticks() - self.state.last_click_time < 300:
                             self.state.editing_color_index = i
                             pos = get_palette_rect(i).topright
                             self.state.color_picker = ColorPicker(pos[0] + 5, pos[1], self.state.current_palette[i])
                         self.state.last_click_time = pygame.time.get_ticks()
 
-                # Cek tombol background
-                if get_background_rect().collidepoint(event.pos):
+                # --- PERBAIKAN: Teruskan 'self.state' ---
+                if get_background_rect(self.state).collidepoint(event.pos): 
                     self.state.is_editing_background = True
-                    pos = get_background_rect().topright
+                    pos = get_background_rect(self.state).topright
                     self.state.color_picker = ColorPicker(pos[0] + 5, pos[1], self.state.background_color)
 
         elif event.button == 3 and in_grid: # Klik Kanan
@@ -132,8 +133,8 @@ class InputHandler:
             x, y = event.pos
             grid_x, grid_y = x // CELL_SIZE, y // CELL_SIZE
             if 0 <= grid_x < GRID_WIDTH and 0 <= grid_y < GRID_HEIGHT:
-                if event.buttons[0]: # Drag kiri
+                if event.buttons[0]: 
                     self.state.grid_data[grid_y][grid_x] = self.state.selected_color_index
-                elif event.buttons[2]: # Drag kanan
+                elif event.buttons[2]: 
                     self.state.grid_data[grid_y][grid_x] = 0
                 self.history.add_state(self.state.grid_data)

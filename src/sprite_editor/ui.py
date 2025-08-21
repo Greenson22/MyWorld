@@ -3,9 +3,8 @@
 import pygame
 from .config import *
 
-def draw_grid(screen, grid_data, palette, background_color): # <-- Tambahkan argumen background_color
+def draw_grid(screen, grid_data, palette, background_color):
     """Menggambar grid sprite ke layar."""
-    # --- PERUBAHAN: Latar belakang grid sekarang dinamis ---
     grid_surface = pygame.Surface((GRID_WIDTH * CELL_SIZE, GRID_HEIGHT * CELL_SIZE))
     grid_surface.fill(background_color)
 
@@ -16,7 +15,6 @@ def draw_grid(screen, grid_data, palette, background_color): # <-- Tambahkan arg
             if cell_value > 0 and cell_value <= len(palette):
                 color = palette[cell_value - 1]
             
-            # Gambar piksel di atas grid_surface
             pygame.draw.rect(grid_surface, color, rect)
             pygame.draw.rect(grid_surface, LIGHT_GREY, rect, 1)
 
@@ -58,9 +56,10 @@ def draw_ui_panel(screen, state, font):
         if (i + 1) == state.selected_color_index:
             pygame.draw.rect(screen, YELLOW, palette_rect, 2)
 
-    # --- UI BARU UNTUK BACKGROUND ---
     screen.blit(font.render("Background (B):", True, WHITE), (GRID_WIDTH * CELL_SIZE + 10, 100 + len(state.current_palette) * 35))
-    bg_rect = get_background_rect()
+    
+    # --- PERBAIKAN: Teruskan 'state' ke get_background_rect ---
+    bg_rect = get_background_rect(state) 
     pygame.draw.rect(screen, state.background_color, bg_rect)
     if state.is_editing_background:
         pygame.draw.rect(screen, BLUE, bg_rect, 2)
@@ -82,8 +81,8 @@ def get_palette_rect(index):
     """Mendapatkan persegi untuk warna palet berdasarkan indeksnya."""
     return pygame.Rect(GRID_WIDTH * CELL_SIZE + 10, 100 + index * 35, 25, 25)
 
-def get_background_rect():
+def get_background_rect(state): # <-- PERBAIKAN: Tambahkan 'state' sebagai argumen
     """Mendapatkan persegi untuk tombol warna background."""
-    # Ditempatkan setelah palet terakhir
-    # Anda mungkin perlu menyesuaikan posisi Y jika palet sangat banyak
-    return pygame.Rect(GRID_WIDTH * CELL_SIZE + 10, 125 + 8 * 35, 25, 25)
+    # --- PERBAIKAN: Hitung posisi Y secara dinamis ---
+    y_pos = 100 + len(state.current_palette) * 35 + 25 
+    return pygame.Rect(GRID_WIDTH * CELL_SIZE + 10, y_pos, 25, 25)
