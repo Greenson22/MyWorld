@@ -1,4 +1,4 @@
-# src/ui/animal_selection_ui.py (Versi Final)
+# src/ui/animal_selection_ui.py (Perubahan)
 
 import pygame
 from config import ANIMAL_SPECIES
@@ -66,16 +66,11 @@ class AnimalSelectionUI:
             if self.selected_animal == species:
                 pygame.draw.rect(panel_surface, self.HIGHLIGHT_COLOR, local_rect)
             
-            # --- PERUBAHAN POSISI & URUTAN GAMBAR ---
-            # 1. Gambar sprite terlebih dahulu agar berada di atas
             self._draw_animal_sprite(panel_surface, species, local_rect)
 
-            # 2. Gambar teks di bawah sprite
             text_surf = self.font.render(species.capitalize(), True, self.TEXT_COLOR)
-            # Atur posisi teks di bagian bawah tombol
             text_rect = text_surf.get_rect(center=(local_rect.centerx, local_rect.bottom - 15))
             panel_surface.blit(text_surf, text_rect)
-
 
         screen.blit(panel_surface, self.panel_rect.topleft)
 
@@ -84,12 +79,19 @@ class AnimalSelectionUI:
         sprite_grid = ANIMAL_SPECIES[species]['sprites'][0]
         palette = ANIMAL_SPECIES[species]['palettes'][0]['colors']
         
-        # --- PERUBAHAN UKURAN SPRITE ---
-        pixel_size = 4.0 # Sprite lebih besar
+        # --- PERUBAHAN DI SINI ---
+        # Ukuran pixel tidak lagi tetap, tapi disesuaikan agar pas di dalam tombol
+        sprite_height = len(sprite_grid)
+        sprite_width = len(sprite_grid[0]) if sprite_height > 0 else 0
+        if sprite_width == 0: return
+
+        # Buat sprite mengisi sebagian besar ruang tombol, dengan sedikit padding
+        available_height = rect.height - 25 # Sisakan ruang untuk teks di bawah
+        pixel_size = available_height / sprite_height
         
-        sprite_render_width = len(sprite_grid[0]) * pixel_size
-        
-        # Atur posisi sprite di bagian atas-tengah tombol
+        sprite_render_width = sprite_width * pixel_size
+        sprite_render_height = sprite_height * pixel_size
+
         start_x = rect.x + (rect.width - sprite_render_width) / 2
         start_y = rect.y + 5
 
@@ -107,7 +109,11 @@ class AnimalSelectionUI:
             sprite_grid = ANIMAL_SPECIES[self.selected_animal]['sprites'][0]
             palette = ANIMAL_SPECIES[self.selected_animal]['palettes'][0]['colors']
 
-            pixel_size = camera.tile_size / 5
+            # --- PERUBAHAN DI SINI ---
+            # Pembagi tidak lagi 5, tapi lebar sprite aktual
+            sprite_width = len(sprite_grid[0]) if sprite_grid and sprite_grid[0] else 1
+            pixel_size = camera.tile_size / sprite_width
+
             for row_idx, row in enumerate(sprite_grid):
                 for col_idx, val in enumerate(row):
                     if val > 0:
