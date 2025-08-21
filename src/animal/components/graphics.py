@@ -22,7 +22,7 @@ class Graphics:
         sprite_grid = [row[::-1] for row in original_sprite_grid] if self.animal.direction == 'right' else original_sprite_grid
 
         sprite_height, sprite_width = len(sprite_grid), len(sprite_grid[0])
-        pixel_size = camera.tile_size / max(sprite_width, sprite_height, 5)
+        pixel_size = camera.tile_size / max(sprite_width, sprite_height, 5)*1.5
         sprite_render_width = sprite_width * pixel_size
         
         # Hitung posisi render di layar

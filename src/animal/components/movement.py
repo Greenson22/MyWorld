@@ -17,8 +17,8 @@ class Movement:
         dx = self.animal.target_x - self.animal.pixel_x
         dy = self.animal.target_y - self.animal.pixel_y
         
-        if dx > 0: self.animal.direction = 'right'
-        elif dx < 0: self.animal.direction = 'left'
+        if dx > 0: self.animal.direction = 'left'
+        elif dx < 0: self.animal.direction = 'right'
 
         distance = math.sqrt(dx**2 + dy**2)
         if distance > 0:
