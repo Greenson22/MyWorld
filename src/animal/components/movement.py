@@ -30,16 +30,22 @@ class Movement:
                 self.animal.current_frame = (self.animal.current_frame + 1) % num_frames
 
             # Update posisi
-            if distance < self.animal.speed:
+            # Hentikan hewan (selain yang berburu) jika sudah sangat dekat dengan pusat tile tujuan.
+            # Hewan yang berburu dikendalikan oleh state handler-nya (akan berhenti saat menyerang).
+            if distance < self.animal.speed and self.animal.state != 'hunting':
                 self.animal.pixel_x = float(self.animal.target_x)
                 self.animal.pixel_y = float(self.animal.target_y)
-                self.animal.x = self.animal.target_x
-                self.animal.y = self.animal.target_y # Seharusnya self.target_y
                 self.animal.is_moving = False
                 self.animal.current_frame = 0
             else:
+                # Jika tidak, terus bergerak menuju target.
                 self.animal.pixel_x += (dx / distance) * self.animal.speed
                 self.animal.pixel_y += (dy / distance) * self.animal.speed
+
+        # Selalu perbarui posisi grid (x, y) dari posisi piksel yang tepat setiap frame.
+        # Ini penting agar hewan lain menargetkan lokasi yang benar.
+        self.animal.x = int(self.animal.pixel_x)
+        self.animal.y = int(self.animal.pixel_y)
 
     def find_new_wander_target(self, world_data):
         """Mencari tujuan baru saat dalam mode 'wandering'."""

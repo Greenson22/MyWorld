@@ -54,7 +54,8 @@ class State:
             if distance < 1.5 and self.animal.action_cooldown == 0:
                 self.animal.target_animal.take_damage(self.animal.attack_power, self.animal)
                 self.animal.action_cooldown = self.animal.attack_cooldown_max
-                self.animal.is_moving = False
+                # --- PERBAIKAN ---
+                # Hapus baris 'self.animal.is_moving = False' agar predator tetap mengejar
         else:
             self.animal.state = 'wandering'
 
