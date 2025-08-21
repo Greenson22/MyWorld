@@ -1,0 +1,9 @@
+{
+  "speed": 0.06,
+  "wander_chance": 0.01,
+  "health": 50,
+  "diet": "herbivore",
+  "detection_radius": 8,
+  "predators": ["WOLF"],
+  "prey": []
+}

@@ -33,6 +33,5 @@
       [0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
       [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0]
     ]
-  },
-  "speed": 0.06, "wander_chance": 0.01, "health": 50, "diet": "herbivore", "detection_radius": 8, "predators": ["WOLF"], "prey": []
+  }
 }

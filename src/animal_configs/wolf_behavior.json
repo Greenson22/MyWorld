@@ -1,0 +1,11 @@
+{
+  "speed": 0.08,
+  "wander_chance": 0.02,
+  "health": 150,
+  "diet": "carnivore",
+  "detection_radius": 10,
+  "attack_power": 10,
+  "attack_cooldown": 60,
+  "predators": [],
+  "prey": ["DEER"]
+}
