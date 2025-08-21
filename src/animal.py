@@ -1,4 +1,4 @@
-# src/animal.py (Versi Diperbarui dengan Gambar Indikator)
+# src/animal.py (Versi Diperbarui tanpa Energi)
 
 import random
 import pygame
@@ -8,7 +8,7 @@ from config.animal_config import ANIMAL_SPECIES
 
 class Animal:
     def __init__(self, x, y, species):
-        # ... (kode __init__ tidak berubah) ...
+        # ... (inisialisasi lain tidak berubah) ...
         self.x, self.y, self.species = x, y, species
         species_config = ANIMAL_SPECIES[self.species]
 
@@ -26,10 +26,7 @@ class Animal:
         self.prey_list = species_config.get("prey", [])
         self.attack_cooldown_max = species_config.get("attack_cooldown", 60)
         
-        self.max_stamina = species_config.get("max_stamina", 100)
-        self.stamina = self.max_stamina
-        self.stamina_recovery_rate = species_config.get("stamina_recovery_rate", 0.5)
-        self.is_exhausted = False
+        # --- DIHAPUS: Semua atribut stamina dan kelelahan ---
 
         self.is_alive = True
         self.state = 'wandering'
@@ -45,8 +42,8 @@ class Animal:
         self.direction = 'right'
         self.current_frame, self.animation_speed, self.animation_timer = 0, 15, 0
 
-    # ... (metode take_damage hingga move_and_animate tidak berubah) ...
     def take_damage(self, amount, attacker):
+        # ... (kode tidak berubah)
         if not self.is_alive: return
         self.health -= amount
         self.is_hit, self.hit_flash_timer, self.is_moving = True, self.hit_flash_duration, False
@@ -55,6 +52,7 @@ class Animal:
             self.health, self.is_alive = 0, False
 
     def apply_knockback(self, attacker):
+        # ... (kode tidak berubah)
         dx, dy = self.pixel_x - attacker.pixel_x, self.pixel_y - attacker.pixel_y
         dist = math.sqrt(dx**2 + dy**2)
         if dist > 0:
@@ -74,32 +72,14 @@ class Animal:
         
         if self.action_cooldown > 0: self.action_cooldown -= 1
 
-        self.manage_stamina()
+        # --- DIHAPUS: Panggilan ke self.manage_stamina() ---
         self.run_state_logic(world_data, all_animals)
         self.move_and_animate()
 
-    def manage_stamina(self):
-        running_states = ['hunting', 'fleeing']
-        
-        if self.state in running_states and self.is_moving:
-            self.stamina -= 1
-        elif not self.is_moving:
-            self.stamina = min(self.max_stamina, self.stamina + self.stamina_recovery_rate)
-
-        if self.stamina <= 0:
-            self.is_exhausted = True
-            self.state = 'resting'
-        
-        if self.is_exhausted and self.stamina > self.max_stamina / 2:
-            self.is_exhausted = False
+    # --- DIHAPUS: Seluruh metode manage_stamina() ---
 
     def run_state_logic(self, world_data, all_animals):
-        if self.state == 'resting':
-            self.is_moving = False
-            if not self.is_exhausted:
-                self.state = 'wandering'
-            return
-
+        # --- DIHAPUS: Logika untuk state 'resting' ---
         self.scan_for_animals(all_animals)
 
         if self.state == 'hunting':
@@ -114,6 +94,7 @@ class Animal:
                 self.state = 'wandering'
         
         elif self.state == 'fleeing':
+            # ... (kode tidak berubah)
             if self.target_animal and self.target_animal.is_alive:
                 predator = self.target_animal
                 flee_dx, flee_dy = self.x - predator.x, self.y - predator.y
@@ -132,7 +113,7 @@ class Animal:
                 self.find_new_wander_target(world_data)
 
     def scan_for_animals(self, all_animals):
-        if self.is_exhausted: return
+        # --- DIHAPUS: Pengecekan self.is_exhausted ---
         
         if self.target_animal and (not self.target_animal.is_alive or \
             math.sqrt((self.pixel_x - self.target_animal.pixel_x)**2 + (self.pixel_y - self.target_animal.pixel_y)**2) > self.detection_radius):
@@ -149,6 +130,7 @@ class Animal:
                         self.state = 'hunting'; self.target_animal = other; return
 
     def find_new_wander_target(self, world_data):
+        # ... (kode tidak berubah)
         move_x, move_y = random.randint(-1, 1), random.randint(-1, 1)
         if move_x == 0 and move_y == 0: return
         new_target_x, new_target_y = self.x + move_x, self.y + move_y
@@ -158,6 +140,7 @@ class Animal:
             self.is_moving = True
 
     def move_and_animate(self):
+        # ... (kode tidak berubah)
         if not self.is_moving:
             self.current_frame = 0; return
 
@@ -180,22 +163,19 @@ class Animal:
             else:
                 self.pixel_x += (dx / distance) * self.speed
                 self.pixel_y += (dy / distance) * self.speed
-    
-    # --- BARU: Metode untuk mendapatkan info hewan ---
+
     def get_info(self):
         """Mengembalikan dictionary berisi informasi status hewan."""
         return {
             "species": self.species,
             "health": self.health,
             "max_health": self.max_health,
-            "stamina": self.stamina,
-            "max_stamina": self.max_stamina,
             "state": self.state
+            # --- DIHAPUS: Info stamina ---
         }
 
-    # --- BARU: Metode untuk mendapatkan bounding box di layar ---
     def get_screen_rect(self, camera):
-        """Mendapatkan persegi pembatas (bounding box) sprite di layar."""
+        # ... (kode tidak berubah)
         sprite_list = ANIMAL_SPECIES[self.species].get("sprites")
         if not sprite_list: return None
 
@@ -212,8 +192,9 @@ class Animal:
 
         return pygame.Rect(start_x, start_y, sprite_render_width, sprite_render_height)
 
+
     def draw_indicators(self, screen, camera, start_x, start_y, sprite_width):
-        # ... (kode draw_indicators tidak berubah) ...
+        """Menggambar bar health di atas hewan."""
         BAR_HEIGHT = 4
         BAR_PADDING = 2
         
@@ -224,15 +205,10 @@ class Animal:
         pygame.draw.rect(screen, (50, 50, 50), (start_x, health_bar_y, sprite_width, BAR_HEIGHT))
         pygame.draw.rect(screen, (0, 255, 0), (start_x, health_bar_y, health_bar_width, BAR_HEIGHT))
 
-        stamina_bar_y = health_bar_y - BAR_HEIGHT - BAR_PADDING
-
-        stamina_ratio = self.stamina / self.max_stamina
-        stamina_bar_width = int(stamina_ratio * sprite_width)
-        pygame.draw.rect(screen, (50, 50, 50), (start_x, stamina_bar_y, sprite_width, BAR_HEIGHT))
-        pygame.draw.rect(screen, (255, 255, 0), (start_x, stamina_bar_y, stamina_bar_width, BAR_HEIGHT))
+        # --- DIHAPUS: Gambar stamina bar ---
 
     def draw(self, screen, camera, show_indicators=False):
-        # ... (kode draw tidak berubah) ...
+        # ... (kode tidak berubah)
         if camera.tile_size < 8 or not (camera.x <= self.pixel_x < camera.x + camera.get_visible_tiles_x() and \
             camera.y <= self.pixel_y < camera.y + camera.get_visible_tiles_y()):
             return

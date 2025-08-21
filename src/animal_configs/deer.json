@@ -18,7 +18,5 @@
   "diet": "herbivore",
   "detection_radius": 8,
   "predators": ["WOLF"],
-  "prey": [],
-  "max_stamina": 100,
-  "stamina_recovery_rate": 0.5
+  "prey": []
 }

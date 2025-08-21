@@ -20,7 +20,5 @@
   "attack_power": 10,
   "attack_cooldown": 60,
   "predators": [],
-  "prey": ["DEER"],
-  "max_stamina": 120,
-  "stamina_recovery_rate": 1
+  "prey": ["DEER"]
 }
