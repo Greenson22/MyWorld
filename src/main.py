@@ -3,10 +3,9 @@
 import pygame
 from config.game_config import SCREEN_WIDTH, SCREEN_HEIGHT, CAMERA_SPEED, WORLD_WIDTH, WORLD_HEIGHT
 from world import generate_world
-from renderer import draw_world, draw_ui
 from camera import Camera
 from terminal import Terminal
-from ui_elements import AnimalInfoBox # <-- Impor baru
+from ui import draw_world, draw_ui, AnimalInfoBox
 
 def main():
     pygame.init()

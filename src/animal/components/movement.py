@@ -2,7 +2,7 @@
 import random
 import math
 from config.game_config import WORLD_WIDTH, WORLD_HEIGHT
-from config.animal_config import ANIMAL_SPECIES
+from config import ANIMAL_SPECIES
 
 class Movement:
     def __init__(self, animal):

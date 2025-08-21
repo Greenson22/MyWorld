@@ -1,7 +1,7 @@
 # src/terminal/command_handler.py
 
 from world import spawn_animal_at, find_random_spawnable_location
-from config.animal_config import ANIMAL_SPECIES
+from config import ANIMAL_SPECIES
 import pygame
 
 def process_command(terminal, world_data, animals, camera):

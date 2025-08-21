@@ -1,6 +1,6 @@
 # src/terminal/__init__.py
 
-from config.animal_config import ANIMAL_SPECIES
+from config import ANIMAL_SPECIES
 from .command_handler import process_command
 from .input_handler import handle_event
 from .ui import draw_terminal

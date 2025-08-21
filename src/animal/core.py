@@ -1,6 +1,6 @@
 # src/animal/core.py
 import random
-from config.animal_config import ANIMAL_SPECIES
+from config import ANIMAL_SPECIES
 from .components.state import State
 from .components.movement import Movement
 from .components.combat import Combat
