@@ -1,0 +1,31 @@
+{
+  "palettes": [
+    { "colors": [[139, 69, 19], [101, 67, 33]], "outline_color": [0, 0, 0] },
+    { "colors": [[85, 51, 17], [54, 30, 8]], "outline_color": [0, 0, 0] }
+  ],
+  "sprites": {
+    "idle": [
+      [0, 1, 1, 1, 0],
+      [1, 1, 2, 1, 1],
+      [0, 1, 2, 2, 1],
+      [0, 1, 2, 1, 0],
+      [0, 1, 0, 1, 0]
+    ],
+    "walk": [
+      [0, 1, 1, 1, 0],
+      [1, 1, 2, 1, 1],
+      [0, 1, 2, 2, 1],
+      [1, 0, 2, 0, 1],
+      [0, 1, 0, 1, 0]
+    ]
+  },
+  "speed": 0.07,
+  "wander_chance": 0.02,
+  "health": 200,
+  "diet": "carnivore",
+  "detection_radius": 12,
+  "attack_power": 15,
+  "attack_cooldown": 80,
+  "predators": [],
+  "prey": ["DEER", "WOLF", "PANDA"]
+}
