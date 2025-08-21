@@ -52,7 +52,18 @@ def draw_ui_panel(screen, editor):
         if (i + 1) == editor.selected_color_index:
             pygame.draw.rect(screen, YELLOW, palette_rect, 2)
     
-    help_texts = ["Panah: Ganti Hewan/Animasi", "Klik Kiri/Kanan: Gambar/Hapus", "S: Simpan", "Ctrl+Drag: Pilih", "Ctrl+C/V: Salin/Tempel"]
+       # --- PERUBAHAN DI SINI ---
+    help_texts = [
+        "Panah: Ganti Hewan/Animasi", 
+        "Klik Kiri/Kanan: Gambar/Hapus", 
+        "S: Simpan", 
+        "Ctrl+Drag: Pilih", 
+        "Ctrl+C/V: Salin/Tempel",
+        "Ctrl+Z: Undo",
+        "Ctrl+Y: Redo"
+    ]
+    # --- AKHIR PERUBAHAN ---
+    
     for i, text in enumerate(help_texts):
         screen.blit(editor.font.render(text, True, WHITE), (10, GRID_HEIGHT * CELL_SIZE + 10 + i * 20))
 
