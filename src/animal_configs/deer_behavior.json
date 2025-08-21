@@ -4,6 +4,6 @@
   "health": 50,
   "diet": "herbivore",
   "detection_radius": 8,
-  "predators": ["WOLF"],
+  "predators": ["WOLF", "BEAR"],
   "prey": []
 }
