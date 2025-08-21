@@ -1,12 +1,12 @@
-# src/game.py (Versi yang Disederhanakan)
+# src/game.py (Versi yang Diperbarui)
 
 import pygame
 from config.game_config import SCREEN_WIDTH, SCREEN_HEIGHT, WORLD_WIDTH, WORLD_HEIGHT
-from world import generate_world
-from ui import draw_world, draw_ui
+from world import generate_world, spawn_animal_at
+from ui import draw_world, draw_ui, AnimalSelectionUI # <-- Impor baru
 from camera import Camera
 from terminal import Terminal
-from input_handler import GameInputHandler # <-- Impor baru
+from input_handler import GameInputHandler
 
 class Game:
     """Mengenkapsulasi semua logika dan state dari simulasi."""
@@ -24,7 +24,9 @@ class Game:
         self.camera = Camera(WORLD_WIDTH, WORLD_HEIGHT)
         self.terminal = Terminal(self.info_font, {"show_indicators": False})
         
-        # Buat instance input handler dan berikan referensi ke 'self' (game)
+        # --- UI BARU ---
+        self.animal_selection_ui = AnimalSelectionUI(self.info_font)
+        
         self.input_handler = GameInputHandler(self)
         
         self.info_box = None
@@ -43,7 +45,6 @@ class Game:
 
     def _update_state(self):
         """Memperbarui status semua objek di dalam game."""
-        # Delegasikan input kontinu ke handler
         self.input_handler.process_continuous_input()
             
         for animal in self.animals:
@@ -65,6 +66,10 @@ class Game:
             animal.draw(self.screen, self.camera, show_indicators)
 
         draw_ui(self.screen, self.camera, self.info_font)
+        
+        # --- GAMBAR UI BARU ---
+        self.animal_selection_ui.draw(self.screen)
+        self.animal_selection_ui.draw_cursor_preview(self.screen, self.camera)
         
         self.terminal.draw(self.terminal, self.screen)
         
