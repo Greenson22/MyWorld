@@ -1,0 +1,27 @@
+# src/sprite_editor/state.py
+
+import pygame
+from ..config.loader import ANIMAL_SPECIES
+from .config import GRID_WIDTH, GRID_HEIGHT
+
+class EditorState:
+    """Menenkapsulasi semua variabel state untuk Sprite Editor."""
+    def __init__(self):
+        self.animal_list = list(ANIMAL_SPECIES.keys())
+        self.current_animal_index = 0
+        self.sprite_keys = ["idle", "walk"]
+        self.current_sprite_type_index = 0
+
+        self.grid_data = [[0] * GRID_WIDTH for _ in range(GRID_HEIGHT)]
+        self.current_palette = []
+        self.selected_color_index = 1
+        self.last_click_time = 0
+
+        self.color_picker = None
+        self.editing_color_index = -1
+
+        # State untuk seleksi dan clipboard
+        self.selection_start = None
+        self.selection_end = None
+        self.clipboard = None
+        self.is_selecting = False
