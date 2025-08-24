@@ -3,19 +3,34 @@
 import os
 import json
 
-# BARIS YANG BERMASALAH TELAH DIHAPUS
+def load_world_configs(filepath="src/config/world_tiles.json"):
+    """
+    Memuat konfigurasi bioma dunia dari satu file JSON.
+    Kunci JSON harus berupa string ID bioma.
+    """
+    if not os.path.exists(filepath):
+        print(f"Peringatan: File konfigurasi dunia tidak ditemukan di '{filepath}'")
+        return {}
+    
+    try:
+        with open(filepath, 'r') as f:
+            data = json.load(f)
+            # Konversi kunci string dari JSON ke integer
+            return {int(k): v for k, v in data.items()}
+    except Exception as e:
+        print(f"Error saat memproses file {filepath}: {e}")
+        return {}
 
 def load_animal_configs(directory="src/animal_configs"):
     """
-    Memuat dan menggabungkan konfigurasi sprite dan perilaku hewan dari 
-    file-file dengan akhiran _behavior.json dan _sprite.json.
+    Memuat dan menggabungkan konfigurasi sprite dan perilaku hewan.
     """
     configs = {}
     if not os.path.exists(directory):
         print(f"Peringatan: Direktori konfigurasi tidak ditemukan di '{directory}'")
         return configs
 
-    # 1. Muat semua data perilaku terlebih dahulu
+    # 1. Muat data perilaku
     for filename in os.listdir(directory):
         if filename.endswith("_behavior.json"):
             filepath = os.path.join(directory, filename)
@@ -38,8 +53,6 @@ def load_animal_configs(directory="src/animal_configs"):
                         if 'sprites' in sprite_data and isinstance(sprite_data['sprites'], dict):
                             sprite_data['sprites'] = list(sprite_data['sprites'].values())
                         configs[species_name].update(sprite_data)
-                except json.JSONDecodeError:
-                    print(f"Error: Gagal memuat file JSON sprite '{filename}'. Format tidak valid.")
                 except Exception as e:
                     print(f"Error saat memproses sprite {filename}: {e}")
             else:
@@ -47,5 +60,6 @@ def load_animal_configs(directory="src/animal_configs"):
 
     return configs
 
-# Muat konfigurasi saat modul ini diimpor
+# Muat semua konfigurasi saat modul diimpor
 ANIMAL_SPECIES = load_animal_configs()
+BIOME_DATA = load_world_configs()
