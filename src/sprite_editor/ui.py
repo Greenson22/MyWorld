@@ -68,7 +68,9 @@ def draw_ui_panel(screen, state, font):
     pygame.draw.rect(screen, state.background_color, bg_rect)
     if state.is_editing_background:
         pygame.draw.rect(screen, BLUE, bg_rect, 2)
-    
+
+def draw_bottom_panel(screen, state, font):
+    """Menggambar panel bantuan di bagian bawah."""
     help_texts = [
         "TAB: Ganti Mode",
         "Panah Kiri/Kanan: Ganti",
