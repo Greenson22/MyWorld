@@ -2,13 +2,11 @@
 
 import os
 import json
-# DIUBAH: Impor ANIMAL_SPECIES dan BIOME_DATA
+# PERBAIKAN: Hapus impor GRID_WIDTH dan GRID_HEIGHT
 from ..config.loader import ANIMAL_SPECIES, BIOME_DATA
 
 def load_data(state, history_handler):
     """Memuat data (sprite atau tile) saat ini dan mereset histori."""
-    # Reset state
-    state.grid_data = [[0] * len(state.grid_data[0]) for _ in range(len(state.grid_data))]
     state.selection_start = None
     state.selection_end = None
     state.current_palette = []
@@ -31,9 +29,12 @@ def load_data(state, history_handler):
     else: # Mode Dunia
         biome_id = state.biome_list[state.current_index]
         biome_data = BIOME_DATA.get(biome_id, {})
+        
+        # PERBAIKAN: Buat grid kosong dengan ukuran yang benar
+        default_grid = [[0] * state.grid_width for _ in range(state.grid_height)]
+        
+        state.grid_data = biome_data.get("preview_grid", default_grid)
         state.current_palette = biome_data.get("palette", [])
-        # Tidak ada grid data untuk bioma, hanya palet.
-        # Kita bisa membuat grid kosong untuk preview
         print(f"Loaded biome: {biome_data.get('name', 'Unknown')}")
     
     history_handler.reset(state.grid_data)
@@ -72,14 +73,13 @@ def save_data(state):
         filepath = "src/config/world_tiles.json"
         
         try:
-            # Perbarui data di memori
             if BIOME_DATA.get(biome_id):
                 BIOME_DATA[biome_id]["palette"] = [list(c) for c in state.current_palette]
+                BIOME_DATA[biome_id]["preview_grid"] = state.grid_data
             
-            # Tulis seluruh dictionary ke file
             with open(filepath, 'w') as f:
                 json.dump(BIOME_DATA, f, indent=2)
 
-            print(f"Berhasil menyimpan palet untuk bioma ID {biome_id} ke {filepath}")
+            print(f"Berhasil menyimpan palet dan pratinjau untuk bioma ID {biome_id} ke {filepath}")
         except Exception as e:
             print(f"Gagal menyimpan file: {e}")
