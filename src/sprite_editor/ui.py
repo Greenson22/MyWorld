@@ -86,7 +86,8 @@ def draw_top_toolbar(screen, state, font):
         info_text = f"Bioma: {biome_name}"
     
     info_surface = font.render(info_text, True, TEXT_COLOR)
-    info_rect = info_surface.get_rect(centerx=screen.get_width() / 2, centery=TOOLBAR_HEIGHT / 2)
+    # PERBAIKAN: Posisikan info_text di sebelah kanan tombol Save
+    info_rect = info_surface.get_rect(left=get_save_button_rect().right + 20, centery=TOOLBAR_HEIGHT / 2)
     screen.blit(info_surface, info_rect)
 
 def draw_sidebar(screen, state, font):
