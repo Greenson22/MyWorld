@@ -7,13 +7,25 @@ CELL_SIZE = 25
 ANIMAL_GRID_WIDTH, ANIMAL_GRID_HEIGHT = 12, 12
 TILE_GRID_WIDTH, TILE_GRID_HEIGHT = 6, 6
 
-# Ukuran panel UI diatur di sini
-# PERBAIKAN: Lebar panel kanan ditambah dari 250 menjadi 350 untuk memberi ruang lebih
-UI_PANEL_WIDTH = 350
-BOTTOM_PANEL_HEIGHT = 220
+# Ukuran panel UI dan toolbar
+TOOLBAR_HEIGHT = 50
+SIDEBAR_WIDTH = 300
+STATUS_BAR_HEIGHT = 30
+
+# Ukuran layar akan diatur secara dinamis di kelas utama editor
 FONT_SIZE = 20
 
-# --- Warna ---
+# --- Skema Warna Modern ---
+DARK_THEME_BG = (30, 30, 30)
+PANEL_BG = (45, 45, 45)
+BORDER_COLOR = (70, 70, 70)
+TEXT_COLOR = (240, 240, 240)
+ACCENT_COLOR = (0, 150, 255)
+HIGHLIGHT_COLOR = (0, 100, 255)
+ERROR_COLOR = (255, 50, 50)
+SUCCESS_COLOR = (50, 255, 50)
+
+# Warna Lama yang masih relevan
 BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
 LIGHT_GREY = (200, 200, 200)

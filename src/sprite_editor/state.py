@@ -9,7 +9,6 @@ class EditorState:
     def __init__(self):
         self.is_editing_animal = True
         
-        # Atribut untuk ukuran grid dinamis
         self.grid_width = ANIMAL_GRID_WIDTH
         self.grid_height = ANIMAL_GRID_HEIGHT
 
@@ -31,7 +30,6 @@ class EditorState:
         self.background_color = (50, 50, 50)
         self.is_editing_background = False
 
-        # State untuk seleksi dan clipboard
         self.selection_start = None
         self.selection_end = None
         self.clipboard = None
@@ -48,5 +46,4 @@ class EditorState:
             self.grid_height = TILE_GRID_HEIGHT
         
         self.current_index = 0
-        # Inisialisasi ulang grid_data dengan ukuran baru
         self.grid_data = [[0] * self.grid_width for _ in range(self.grid_height)]
