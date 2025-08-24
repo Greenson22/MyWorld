@@ -1,27 +1,35 @@
 # src/sprite_editor/__init__.py
 
 import pygame
-from .config import SCREEN_WIDTH, SCREEN_HEIGHT, FONT_SIZE, BLACK
+from .config import FONT_SIZE, BLACK, CELL_SIZE, UI_PANEL_WIDTH, BOTTOM_PANEL_HEIGHT
 from .state import EditorState
 from .file_handler import load_data
 from .history_handler import HistoryHandler
 from .input_handler import InputHandler
-# PERBAIKAN: Impor juga 'draw_biome_preview_grid'
-from .ui import draw_grid, draw_ui_panel, draw_selection_rect, draw_biome_preview_grid
+from .ui import draw_grid, draw_ui_panel, draw_selection_rect
 
 class SpriteEditor:
     def __init__(self):
         pygame.init()
-        self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+        self.state = EditorState()
+        self.history = HistoryHandler()
+        # Teruskan instance editor (self) ke InputHandler untuk callback
+        self.input_handler = InputHandler(self.state, self.history, self)
+
+        # Atur ukuran layar awal
+        self.update_screen_size()
+        
         pygame.display.set_caption("Multi Editor (Hewan & Dunia)")
         self.font = pygame.font.Font(None, FONT_SIZE)
         self.clock = pygame.time.Clock()
 
-        self.state = EditorState()
-        self.history = HistoryHandler()
-        self.input_handler = InputHandler(self.state, self.history)
-
         load_data(self.state, self.history)
+
+    def update_screen_size(self):
+        """Perbarui ukuran jendela berdasarkan ukuran grid saat ini."""
+        width = self.state.grid_width * CELL_SIZE + UI_PANEL_WIDTH
+        height = self.state.grid_height * CELL_SIZE + BOTTOM_PANEL_HEIGHT
+        self.screen = pygame.display.set_mode((width, height))
 
     def run(self):
         running = True
@@ -34,16 +42,9 @@ class SpriteEditor:
     def draw(self):
         self.screen.fill(BLACK) 
         
-        # --- PERBAIKAN LOGIKA GAMBAR ---
-        # Periksa mode mana yang sedang aktif
-        if self.state.is_editing_animal:
-            # Jika mode hewan, gambar grid sprite seperti biasa
-            draw_grid(self.screen, self.state.grid_data, self.state.current_palette, self.state.background_color)
-        else:
-            # Jika mode dunia, panggil fungsi baru untuk pratinjau bioma
-            draw_biome_preview_grid(self.screen, self.state.current_palette, self.state.background_color)
-
-        # Gambar sisa UI seperti biasa
+        # Menggunakan state untuk menggambar grid
+        draw_grid(self.screen, self.state)
+        
         if self.state.selection_start and self.state.selection_end:
             draw_selection_rect(self.screen, self.state.selection_start, self.state.selection_end)
             

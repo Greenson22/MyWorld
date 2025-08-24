@@ -2,9 +2,12 @@
 
 # --- Konfigurasi ---
 CELL_SIZE = 20
-GRID_WIDTH, GRID_HEIGHT = 12, 12
-SCREEN_WIDTH = GRID_WIDTH * CELL_SIZE + 250
-SCREEN_HEIGHT = GRID_HEIGHT * CELL_SIZE + 150
+# Ukuran grid dibuat dinamis, ini adalah ukuran default/maksimum
+ANIMAL_GRID_WIDTH, ANIMAL_GRID_HEIGHT = 12, 12
+TILE_GRID_WIDTH, TILE_GRID_HEIGHT = 6, 6
+# Ukuran layar akan diatur secara dinamis di kelas utama editor
+UI_PANEL_WIDTH = 250
+BOTTOM_PANEL_HEIGHT = 150
 FONT_SIZE = 20
 
 # --- Warna ---

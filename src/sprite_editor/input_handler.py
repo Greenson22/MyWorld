@@ -1,16 +1,17 @@
 # src/sprite_editor/input_handler.py
 
 import pygame
-from .config import GRID_WIDTH, GRID_HEIGHT, CELL_SIZE
+# PERBAIKAN: Hapus impor GRID_WIDTH dan GRID_HEIGHT
+from .config import CELL_SIZE
 from .color_picker import ColorPicker
-# PERBAIKAN: Hapus 'draw_biome_preview' dari impor karena tidak digunakan di file ini.
 from .ui import get_palette_rect, get_background_rect
 from . import file_handler, clipboard_handler
 
 class InputHandler:
-    def __init__(self, state, history_handler):
+    def __init__(self, state, history_handler, editor):
         self.state = state
         self.history = history_handler
+        self.editor = editor # Tambahkan referensi ke editor untuk memperbarui layar
 
     def handle_events(self):
         """Memproses semua event Pygame dan mengarahkan ke handler yang sesuai."""
@@ -64,8 +65,10 @@ class InputHandler:
     def handle_key_down(self, event, ctrl, shift):
         """Menangani event tombol keyboard ditekan."""
         if event.key == pygame.K_TAB:
-            self.state.is_editing_animal = not self.state.is_editing_animal
-            self.state.current_index = 0
+            # Panggil metode switch_mode dari state
+            self.state.switch_mode() 
+            # Perbarui ukuran layar dan muat data baru
+            self.editor.update_screen_size()
             file_handler.load_data(self.state, self.history)
             return
 
@@ -101,20 +104,21 @@ class InputHandler:
         """Menangani event klik mouse."""
         made_change = False
         x, y = event.pos
+        # Gunakan ukuran grid dinamis dari state
         grid_x, grid_y = x // CELL_SIZE, y // CELL_SIZE
-        in_grid = 0 <= grid_x < GRID_WIDTH and 0 <= grid_y < GRID_HEIGHT
+        in_grid = 0 <= grid_x < self.state.grid_width and 0 <= grid_y < self.state.grid_height
 
         if event.button == 1: # Klik Kiri
             if ctrl and in_grid and self.state.is_editing_animal:
                 self.state.is_selecting = True
                 self.state.selection_start = (grid_x, grid_y)
                 self.state.selection_end = (grid_x, grid_y)
-            elif in_grid and self.state.is_editing_animal:
+            elif in_grid:
                 self.state.grid_data[grid_y][grid_x] = self.state.selected_color_index
                 made_change = True
             else: # Cek UI
                 for i, _ in enumerate(self.state.current_palette):
-                    if get_palette_rect(event.pos).collidepoint(event.pos):
+                    if get_palette_rect(i).collidepoint(event.pos):
                         self.state.selected_color_index = i + 1
                         if pygame.time.get_ticks() - self.state.last_click_time < 300:
                             self.state.editing_color_index = i
@@ -127,7 +131,7 @@ class InputHandler:
                     pos = get_background_rect(self.state).topright
                     self.state.color_picker = ColorPicker(pos[0] + 5, pos[1], self.state.background_color)
 
-        elif event.button == 3 and in_grid and self.state.is_editing_animal: # Klik Kanan
+        elif event.button == 3 and in_grid:
             self.state.grid_data[grid_y][grid_x] = 0
             made_change = True
 
@@ -139,10 +143,11 @@ class InputHandler:
         if self.state.is_selecting:
             x, y = event.pos
             self.state.selection_end = (x // CELL_SIZE, y // CELL_SIZE)
-        elif (event.buttons[0] or event.buttons[2]) and not ctrl and self.state.is_editing_animal:
+        elif (event.buttons[0] or event.buttons[2]) and not ctrl:
             x, y = event.pos
+            # Gunakan ukuran grid dinamis dari state
             grid_x, grid_y = x // CELL_SIZE, y // CELL_SIZE
-            if 0 <= grid_x < GRID_WIDTH and 0 <= grid_y < GRID_HEIGHT:
+            if 0 <= grid_x < self.state.grid_width and 0 <= grid_y < self.state.grid_height:
                 if event.buttons[0]: 
                     self.state.grid_data[grid_y][grid_x] = self.state.selected_color_index
                 elif event.buttons[2]: 
