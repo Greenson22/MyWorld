@@ -1,14 +1,22 @@
 # src/sprite_editor/state.py
 
 import pygame
-from ..config.loader import ANIMAL_SPECIES
+# DIUBAH: Impor BIOME_DATA dari config
+from ..config.loader import ANIMAL_SPECIES, BIOME_DATA
 from .config import GRID_WIDTH, GRID_HEIGHT
 
 class EditorState:
     """Menenkapsulasi semua variabel state untuk Sprite Editor."""
     def __init__(self):
+        # Tambahkan state untuk beralih antara mengedit hewan dan dunia
+        self.is_editing_animal = True
+
         self.animal_list = list(ANIMAL_SPECIES.keys())
-        self.current_animal_index = 0
+        # DIUBAH: Gunakan BIOME_DATA untuk mendapatkan daftar bioma
+        self.biome_list = list(BIOME_DATA.keys())
+
+        # Gunakan satu indeks umum untuk hewan atau bioma
+        self.current_index = 0
         self.sprite_keys = ["idle", "walk"]
         self.current_sprite_type_index = 0
 
@@ -20,7 +28,7 @@ class EditorState:
         self.color_picker = None
         self.editing_color_index = -1
 
-        self.background_color = (50, 50, 50) # Warna awal Dark Grey
+        self.background_color = (50, 50, 50)
         self.is_editing_background = False
 
         # State untuk seleksi dan clipboard

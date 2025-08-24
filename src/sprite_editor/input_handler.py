@@ -3,6 +3,7 @@
 import pygame
 from .config import GRID_WIDTH, GRID_HEIGHT, CELL_SIZE
 from .color_picker import ColorPicker
+# PERBAIKAN: Hapus 'draw_biome_preview' dari impor karena tidak digunakan di file ini.
 from .ui import get_palette_rect, get_background_rect
 from . import file_handler, clipboard_handler
 
@@ -28,7 +29,6 @@ class InputHandler:
         result = self.state.color_picker.handle_event(event)
         
         if result == 'ok':
-            # Ambil warna sebagai tuple RGBA
             final_color = self.state.color_picker.color.r, self.state.color_picker.color.g, self.state.color_picker.color.b, self.state.color_picker.color.a
 
             if self.state.is_editing_background:
@@ -63,6 +63,12 @@ class InputHandler:
 
     def handle_key_down(self, event, ctrl, shift):
         """Menangani event tombol keyboard ditekan."""
+        if event.key == pygame.K_TAB:
+            self.state.is_editing_animal = not self.state.is_editing_animal
+            self.state.current_index = 0
+            file_handler.load_data(self.state, self.history)
+            return
+
         if ctrl:
             if event.key == pygame.K_c: clipboard_handler.copy_selection_to_clipboard(self.state)
             if event.key == pygame.K_v:
@@ -78,12 +84,15 @@ class InputHandler:
                 pos = get_background_rect(self.state).topright 
                 self.state.color_picker = ColorPicker(pos[0] + 5, pos[1], self.state.background_color)
             if event.key in {pygame.K_LEFT, pygame.K_RIGHT}:
-                self.state.current_animal_index = (self.state.current_animal_index + (1 if event.key == pygame.K_RIGHT else -1)) % len(self.state.animal_list)
-                file_handler.load_sprite(self.state, self.history)
-            if event.key in {pygame.K_UP, pygame.K_DOWN}:
+                if self.state.is_editing_animal:
+                    self.state.current_index = (self.state.current_index + (1 if event.key == pygame.K_RIGHT else -1)) % len(self.state.animal_list)
+                else:
+                    self.state.current_index = (self.state.current_index + (1 if event.key == pygame.K_RIGHT else -1)) % len(self.state.biome_list)
+                file_handler.load_data(self.state, self.history)
+            if self.state.is_editing_animal and event.key in {pygame.K_UP, pygame.K_DOWN}:
                 self.state.current_sprite_type_index = (self.state.current_sprite_type_index + (1 if event.key == pygame.K_DOWN else -1)) % len(self.state.sprite_keys)
-                file_handler.load_sprite(self.state, self.history)
-            if event.key == pygame.K_s: file_handler.save_sprite(self.state)
+                file_handler.load_data(self.state, self.history)
+            if event.key == pygame.K_s: file_handler.save_data(self.state)
             if event.key == pygame.K_ESCAPE:
                 self.state.selection_start = None
                 self.state.selection_end = None
@@ -96,16 +105,16 @@ class InputHandler:
         in_grid = 0 <= grid_x < GRID_WIDTH and 0 <= grid_y < GRID_HEIGHT
 
         if event.button == 1: # Klik Kiri
-            if ctrl and in_grid:
+            if ctrl and in_grid and self.state.is_editing_animal:
                 self.state.is_selecting = True
                 self.state.selection_start = (grid_x, grid_y)
                 self.state.selection_end = (grid_x, grid_y)
-            elif in_grid:
+            elif in_grid and self.state.is_editing_animal:
                 self.state.grid_data[grid_y][grid_x] = self.state.selected_color_index
                 made_change = True
             else: # Cek UI
                 for i, _ in enumerate(self.state.current_palette):
-                    if get_palette_rect(i).collidepoint(event.pos):
+                    if get_palette_rect(event.pos).collidepoint(event.pos):
                         self.state.selected_color_index = i + 1
                         if pygame.time.get_ticks() - self.state.last_click_time < 300:
                             self.state.editing_color_index = i
@@ -118,7 +127,7 @@ class InputHandler:
                     pos = get_background_rect(self.state).topright
                     self.state.color_picker = ColorPicker(pos[0] + 5, pos[1], self.state.background_color)
 
-        elif event.button == 3 and in_grid: # Klik Kanan
+        elif event.button == 3 and in_grid and self.state.is_editing_animal: # Klik Kanan
             self.state.grid_data[grid_y][grid_x] = 0
             made_change = True
 
@@ -130,7 +139,7 @@ class InputHandler:
         if self.state.is_selecting:
             x, y = event.pos
             self.state.selection_end = (x // CELL_SIZE, y // CELL_SIZE)
-        elif (event.buttons[0] or event.buttons[2]) and not ctrl:
+        elif (event.buttons[0] or event.buttons[2]) and not ctrl and self.state.is_editing_animal:
             x, y = event.pos
             grid_x, grid_y = x // CELL_SIZE, y // CELL_SIZE
             if 0 <= grid_x < GRID_WIDTH and 0 <= grid_y < GRID_HEIGHT:

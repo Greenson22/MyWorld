@@ -1,11 +1,13 @@
 # src/sprite_editor/ui.py
 
 import pygame
+# DIUBAH: Impor BIOME_DATA dari loader
+from ..config.loader import BIOME_DATA
 from .config import *
+import random # Diperlukan untuk preview bioma
 
 def draw_grid(screen, grid_data, palette, background_color):
     """Menggambar grid sprite ke layar."""
-    # Gunakan SRCALPHA untuk mendukung transparansi pada grid_surface
     grid_surface = pygame.Surface((GRID_WIDTH * CELL_SIZE, GRID_HEIGHT * CELL_SIZE), pygame.SRCALPHA)
     grid_surface.fill(background_color)
 
@@ -14,16 +16,32 @@ def draw_grid(screen, grid_data, palette, background_color):
             rect = pygame.Rect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
             if cell_value > 0 and cell_value <= len(palette):
                 color = palette[cell_value - 1]
-                # Buat surface terpisah untuk setiap sel agar alpha blending bekerja
                 cell_surface = pygame.Surface((CELL_SIZE, CELL_SIZE), pygame.SRCALPHA)
                 cell_surface.fill(color)
                 grid_surface.blit(cell_surface, rect.topleft)
 
-            # Gambar outline setelah mengisi warna
             pygame.draw.rect(grid_surface, LIGHT_GREY, rect, 1)
 
     screen.blit(grid_surface, (0, 0))
 
+def draw_biome_preview_grid(screen, palette, background_color):
+    """Menggambar pratinjau bioma menggunakan paletnya."""
+    grid_surface = pygame.Surface((GRID_WIDTH * CELL_SIZE, GRID_HEIGHT * CELL_SIZE), pygame.SRCALPHA)
+    grid_surface.fill(background_color)
+    
+    # Gunakan noise sederhana untuk preview
+    noise_seed = random.randint(0, 100)
+    for y in range(GRID_HEIGHT):
+        for x in range(GRID_WIDTH):
+            rect = pygame.Rect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
+            if palette:
+                # Pilih warna acak dari palet
+                color_index = int(((random.random() + (x+y)/20) % 1) * len(palette))
+                color = palette[color_index]
+                grid_surface.fill(color, rect)
+            pygame.draw.rect(grid_surface, LIGHT_GREY, rect, 1)
+
+    screen.blit(grid_surface, (0, 0))
 
 def draw_selection_rect(screen, start_pos, end_pos):
     """Menggambar persegi semi-transparan untuk menunjukkan area seleksi."""
@@ -46,10 +64,15 @@ def draw_ui_panel(screen, state, font):
     ui_panel = pygame.Rect(GRID_WIDTH * CELL_SIZE, 0, 250, SCREEN_HEIGHT)
     pygame.draw.rect(screen, GREY, ui_panel)
 
-    animal_name = state.animal_list[state.current_animal_index]
-    sprite_type = state.sprite_keys[state.current_sprite_type_index]
-    
-    texts = [f"Hewan: {animal_name}", f"Animasi: {sprite_type}"]
+    if state.is_editing_animal:
+        display_name = state.animal_list[state.current_index]
+        sprite_type = state.sprite_keys[state.current_sprite_type_index]
+        texts = [f"Hewan: {display_name}", f"Animasi: {sprite_type}"]
+    else:
+        biome_id = state.biome_list[state.current_index]
+        biome_name = BIOME_DATA.get(biome_id, {}).get("name", "Unknown")
+        texts = [f"Bioma: {biome_name} ({biome_id})"]
+        
     for i, text in enumerate(texts):
         screen.blit(font.render(text, True, WHITE), (GRID_WIDTH * CELL_SIZE + 10, 20 + i * 30))
 
@@ -68,12 +91,14 @@ def draw_ui_panel(screen, state, font):
         pygame.draw.rect(screen, BLUE, bg_rect, 2)
     
     help_texts = [
-        "Panah: Ganti Hewan/Animasi", 
-        "Klik Kiri/Kanan: Gambar/Hapus",
+        "TAB: Ganti Mode",
+        "Panah Kiri/Kanan: Ganti",
+        "Panah Atas/Bawah: Ganti Animasi (Hewan)", 
+        "Klik Kiri/Kanan: Gambar/Hapus (Hewan)",
         "B: Ganti Background",
         "S: Simpan", 
-        "Ctrl+Drag: Pilih", 
-        "Ctrl+C/V: Salin/Tempel",
+        "Ctrl+Drag: Pilih (Hewan)", 
+        "Ctrl+C/V: Salin/Tempel (Hewan)",
         "Ctrl+Z: Undo",
         "Ctrl+Y: Redo"
     ]
