@@ -12,8 +12,8 @@ class Camera:
         self.world_height = world_height
         
         # Daftar level zoom yang bisa dipilih (ukuran tile dalam piksel)
-        self.zoom_levels = [2, 3, 5, 8, 10, 15, 20] 
-        self.zoom_index = 2 # Mulai dari zoom level ke-2 (TILE_SIZE = 5)
+        self.zoom_levels = [2, 3, 5, 6, 8, 10, 15, 20] 
+        self.zoom_index = 3 # Mulai dari zoom level ke-3 (TILE_SIZE = 6)
         self.tile_size = self.zoom_levels[self.zoom_index]
 
     def move(self, dx, dy):

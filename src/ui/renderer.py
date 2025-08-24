@@ -1,7 +1,8 @@
-# src/ui/renderer.py (Versi Diperbarui)
+# src/ui/renderer.py
 
 import pygame
-from config.world_config import BIOME_COLORS
+# DIUBAH: Impor BIOME_PALETTES, bukan BIOME_COLORS
+from config.world_config import BIOME_PALETTES
 
 def draw_world(screen, world_data, camera):
     """Menggambar bagian dunia yang terlihat oleh kamera."""
@@ -17,11 +18,23 @@ def draw_world(screen, world_data, camera):
                 screen_x = (x - camera.x) * camera.tile_size
                 screen_y = (y - camera.y) * camera.tile_size
                 
-                biome_type = world_data[x][y]
-                color = BIOME_COLORS.get(biome_type, (0, 0, 0))
-                
-                # --- PERBAIKAN: Gunakan int() untuk posisi dan tambahkan 1 pada ukuran ---
-                # Ini akan membuat tile sedikit tumpang tindih untuk menutupi celah.
+                # --- PERUBAHAN LOGIKA PENGAMBILAN WARNA ---
+                # world_data sekarang berisi tuple (biome_id, color_id)
+                tile_data = world_data[x][y]
+                if tile_data: # Pastikan data tidak None
+                    biome_id, color_id = tile_data
+                    
+                    # Ambil palet yang sesuai, lalu ambil warna spesifik dari palet itu
+                    palette = BIOME_PALETTES.get(biome_id)
+                    if palette:
+                        color = palette[color_id]
+                    else:
+                        color = (0, 0, 0) # Warna default jika bioma tidak ditemukan
+                else:
+                    color = (0, 0, 0) # Warna default jika data tile kosong
+
+                # Gunakan int() untuk posisi dan tambahkan 1 pada ukuran
+                # untuk menutupi celah antar tile.
                 rect = pygame.Rect(int(screen_x), int(screen_y), camera.tile_size + 1, camera.tile_size + 1)
                 pygame.draw.rect(screen, color, rect)
 
